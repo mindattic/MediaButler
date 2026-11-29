@@ -1,0 +1,61 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "kind": "tool",
+  "tagline": "From messy downloads to a Plex-ready library.",
+  "summary": "MediaButler takes a folder of messy torrent dumps and files it into a clean TV and movie library: names cleaned, matched by FileBot, duplicates resolved, with a dry run that shows every move before anything happens.",
+  "pitchTitle": "Your media folder, sorted for you",
+  "pitch": [
+    "Release names like `Better.Call.Saul.S05.Complete.1080p.WEB-DL.x265-GRP` and `[YTS.MX] Heat.1995.1080p.BluRay` are fine for a tracker and terrible for a media server. MediaButler cleans them into `Better Call Saul - Season 05` and `Heat (1995)`, hands them to FileBot for proper matching against TheTVDB and TheMovieDB, and moves them into the flat folder layout Plex expects.",
+    "It handles the cases that make hand sorting miserable: multi-season dumps with mixed nesting, multi-movie packs, studio collection folders, loose episode files, empty shells pretending to be seasons, same-name reboots and duplicate rips arriving on top of copies you already have.",
+    "Safety comes first. A dry run prints `[dry: -> target]` for every rename, move and delete and runs FileBot in `TEST` mode. MediaButler refuses to run when the source overlaps a destination, re-running on a clean library changes nothing, and every duplicate it resolves is written to an audit log.",
+    "One pipeline, three front doors: a Spectre.Console CLI with an interactive menu, an optional WPF desktop shell built to WCAG 2.2 AA, and a Model Context Protocol server so an AI agent can scan, check and run it."
+  ],
+  "audience": [
+    { "title": "Plex and home-media collectors", "text": "Turn a growing inbox of downloads into a library your media server matches correctly the first time." },
+    { "title": "People with a messy back catalogue", "text": "Clean up years of inconsistent folder names, nested seasons and duplicate rips in one pass, and see the plan first." },
+    { "title": "Automation and agent builders", "text": "Script it with clear exit codes, or register the MCP server and let an agent drive scans and dry runs." }
+  ],
+  "features": [
+    { "title": "Dry run before anything moves", "text": "`--dry-run` prints every planned rename, move and delete, runs FileBot with `--action TEST` and skips artwork and subtitle fetches. Nothing on disk changes." },
+    { "title": "Release names, cleaned", "text": "Strips release groups, index prefixes and quality tags, pads seasons (`Season 1` becomes `Season 01`) and formats movies as `Title (YYYY)`, with an allowlist for titles like `Blade Runner 2049` and `1917`." },
+    { "title": "Untangles awkward folders", "text": "Hoists nested seasons out of multi-season dumps, files loose episodes into their season, splits multi-movie packs and breaks collection folders like `Studio.Ghibli` into individual films." },
+    { "title": "FileBot does the matching", "text": "TV through TheTVDB, movies through TheMovieDB, plus artwork and optional OpenSubtitles subtitles, with workarounds for known FileBot 5.2.1 quirks built in." },
+    { "title": "Duplicates resolved by policy", "text": "`KeepLargest` keeps the copy with the bigger video file and audit-logs the loser; `Flag` leaves both and marks the item for a human. Works for movies and individual episodes." },
+    { "title": "Guards against accidents", "text": "Refuses to run when the source overlaps a TV, movie or music destination, deletes empty folders only after a byte-size check, leaves `Extras` and `Specials` in place for review, and never deletes or renames music as a movie." },
+    { "title": "Idempotent by design", "text": "Canonical names round-trip through the parser unchanged, existing seasons merge file by file, and reboots route to `{Show} (Year) - Season XX` instead of mixing two shows." },
+    { "title": "Learns your naming quirks", "text": "Every folder name it sees lands in a hand-editable `variations.json`. Move a name to another section to pin its category, and an optional MindAttic.Legion fallback handles the long tail." },
+    { "title": "CLI, desktop and MCP", "text": "Run the whole pipeline or any single stage from the CLI or the interactive menu, use the WPF shell's Run page, or serve `scan`, `status` and `run` as MCP tools." }
+  ],
+  "stepsTitle": "How a run works",
+  "steps": [
+    { "title": "Scan and classify", "text": "Every folder and loose file in the source is classified (TV season, multi-season parent, movie, collection, extras, music, empty), checking your pinned names first." },
+    { "title": "Clean locally", "text": "The rename stage cleans names, hoists seasons, splits packs, merges duplicate dumps and removes verified-empty shells." },
+    { "title": "Match with FileBot", "text": "FileBot renames TV and movies against TheTVDB and TheMovieDB and fetches artwork and, if enabled, subtitles." },
+    { "title": "Move into place", "text": "Items move into `{Show} - Season XX` and `{Title} (YYYY)` folders, merging into what exists, and the run ends with a report and an exit code of 0, 1 or 2." }
+  ],
+  "quickstart": {
+    "title": "See the plan for your own folders",
+    "text": "Needs Windows, the .NET 10 SDK and FileBot. Start with a dry run; nothing is touched until you add `--live`.",
+    "lang": "powershell",
+    "code": "git clone https://github.com/mindattic/MediaButler.git\ncd MediaButler\ndotnet build MediaButler.slnx\n\n# See what would happen, touching nothing\n.\\mb.cmd --dry-run run --source \"M:\\Torrents\"\n\n# Do it for real\n.\\mb.cmd run --source \"M:\\Torrents\" --live"
+  },
+  "stack": ["C#", ".NET 10", "Windows", "Spectre.Console", "WPF + Blazor", "FileBot", "MCP"],
+  "ecosystem": {
+    "text": [
+      "MediaButler stores its settings through MindAttic.Vault, which also supplies the OpenSubtitles and LLM credentials it needs, so nothing secret lives in the repo. Its optional fallback classifier routes through MindAttic.Legion rather than any single LLM provider.",
+      "It is deliberately narrow: not a downloader, not a media server and not a metadata database. It organises what is already on disk and leaves streaming to Plex and matching data to FileBot."
+    ],
+    "related": [
+      { "name": "MindAttic.Vault", "text": "Settings and credentials" },
+      { "name": "MindAttic.Legion", "text": "The optional LLM fallback for unusual names" },
+      { "name": "JellyFinPoster", "text": "Fresh library tiles for a Jellyfin server" }
+    ]
+  },
+  "status": {
+    "stage": "Active",
+    "headline": "The pipeline is complete; proving it with tests",
+    "text": "MediaButler already does everything it was built for: the full pipeline, three front doors, duplicate policies, reboot-safe routing, the variation catalog and the MCP server are all on main at version 4.0.0. The remaining work adds direct tests for the code that moves and deletes files, then ships 5.0.0 with documentation that matches.",
+    "milestone": "MediaButler verified pipeline: every stage that touches files has direct tests, and a dry run then a live run leave the library right."
+  },
+  "callToAction": "Hand your inbox to the butler"
+}
