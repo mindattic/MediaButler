@@ -33,17 +33,19 @@ Plex-ready TV and movie library, dry-run first, for the owner's own media librar
 | Priority | Epic (ticket) | What it delivers | Features |
 |---|---|---|---|
 | 900 | MB-T62 Pipeline test coverage | Direct tests for the code that moves, renames and deletes files | MB-T64 Stage tests (990), MB-T65 Runner and CLI tests (980), MB-T66 Catalog regression tests (970) |
-| 800 | MB-T63 Shell guard and release | WPF overlap guard tests, then 5.0.0 with BIBLE/README at the milestone state | MB-T67 Shell guard tests (890), MB-T68 Release docs (880) |
+| 800 | MB-T63 Shell guard and release | WPF overlap guard tests, then 5.0.0 with BIBLE and docs/overview.md at the milestone state | MB-T67 Shell guard tests (890), MB-T68 Release docs (880) |
+
+The complete product, built and unbuilt, is in [`docs/SPEC.md`](SPEC.md). After MS-33 comes MS-163 "MediaButler 6.0:
+every naming case, every front door proven" (epics MB-T118 Every naming case at 700 and MB-T123 Proven front doors and
+6.0 at 600), the finished product.
 
 ## 5. Out of scope (not before this milestone)
-- Date-based TV (`Daily.Show.2024.01.15`) and anime absolute numbering (`[Group] Show - 01`) auto-conversion — cataloged
-  in `MasterVariations`, not needed for the owner's library today.
-- A live FileBot / OpenSubtitles integration harness and a CI desktop runner for the WPF UI and accessibility suites —
-  both suites already pass on real hardware.
-- More tests for cosmetic or display-only code: `Ui/Status` verbosity, `ConsoleCaptureWriter`, `DialogService` and the
-  Run page bUnit tests (MB-T40, MB-T41, MB-T43, MB-T44).
-- Open-ended loops: whole-suite reruns, repo-wide cleanups and exhaustive bughunts (MB-T15, MB-T16, MB-T49).
-- Any new front door, downloader, metadata database or music organisation (see BIBLE §3).
+- Date-based TV (`Daily.Show.2024.01.15`) and anime absolute numbering (`[Group] Show - 01`) auto-conversion — next
+  milestone, MS-163 (MB-T118).
+- A live FileBot / OpenSubtitles integration harness and a desktop runner for the WPF UI and accessibility suites —
+  next milestone, MS-163 (MB-T123).
+- Permanent exclusions (display-only tests, open-ended loops, a downloader, metadata database, media server or music
+  organizer) are listed under **Never in the product** in [`docs/SPEC.md`](SPEC.md) §2.2.
 
 ## 6. Current verified state
 - Pipeline, three front doors, duplicate policies, reboot-safe routing, variation catalog and MCP server are on main
@@ -55,3 +57,5 @@ Plex-ready TV and movie library, dry-run first, for the owner's own media librar
 ## 7. Decision record
 - 2026-11-27 — charter drafted from README/BIBLE/RFC 0001/tickets; Legion vote: **Approve**, plurality quorum, 9/9 voters, consensus 0.78. Dissent: one voter wanted the live FileBot/OpenSubtitles harness in scope (kept out: both suites pass on real hardware and the owner has not asked for it).
 - Triage: 22 open (excluding the job ticket MB-T61) → done 2 (MB-T11, MB-T60), duplicate 0, wont-do 13, kept 7; 1 new task (MB-T69).
+- 2026-11-30 — MAT-T360 consolidation: 15 open → done 0, superseded 0, wont-do 0, kept 15; spec: built 29, active 8
+  tasks, next milestones 5 stories (MS-163). MB-T69 now targets docs/overview.md (the README is a generated pointer).

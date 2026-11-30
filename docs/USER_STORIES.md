@@ -282,7 +282,7 @@ updated: 2026-10-03
 | MB-T58 | 2026-11-26 | fix | closed | CliEndToEndTests.FindBuiltExe hardcodes bin/Debug so a Release test run uses a stale or missing exe | 3e44b10c2e9910ad3d3b4b9c9be22512acfa2781 |
 | MB-T59 | 2026-11-26 | fix | closed | MediaButlerLampTests.Write_settings_manifest_switch hardcodes bin/Debug for mediabutler.exe, so a Release test run launches a stale or missing exe | 61f47091f5662e423cbf08afd139a78fc45c0185 |
 | MB-T60 | 2026-11-26 | feature | closed | MediaButler: adopt (or confirm) the shared run menu over deploy-lib.ps1, run Redeploy, and confirm its exe lands and starts at R:\MindAttic\Apps\MediaButler\Debug and \Release; repoint anything in the repo still naming an old deploy path. Outcome: both builds exist under R: and launch | already done: 10bfc7c + ef9f356 (MAT-T309/T317); mediabutler.exe and MediaButler.Wpf.exe in R:\MindAttic\Apps\MediaButler\Debug and Release |
-| MB-T61 | 2026-11-27 | chore | open | Portfolio reset (MAT-T324): release charter (docs/RELEASE.md, one milestone), bible, and triage of every open ticket into epic>feature>task for: MediaButler, JellyFinPoster, MindAttic.Media.Capture, MindAttic.Media.Viewer | — |
+| MB-T61 | 2026-11-27 | chore | closed | Portfolio reset (MAT-T324): release charter (docs/RELEASE.md, one milestone), bible, and triage of every open ticket into epic>feature>task for: MediaButler, JellyFinPoster, MindAttic.Media.Capture, MindAttic.Media.Viewer | MediaButler 1da78e3, JellyFinPoster 47e3813, MindAttic.Media.Capture 9362ecb, MindAttic.Media.Viewer 139be5f |
 | MB-T62 | 2026-11-27 | feature | open | Direct NUnit tests for the code that moves, renames and deletes files: audit log, FileBot stage, runner orchestration, CLI flag overlay, variation catalog. | — |
 | MB-T63 | 2026-11-27 | feature | open | The desktop shell's overlap guard proven by tests, and the 5.0.0 release with BIBLE and README at the milestone state. | — |
 | MB-T64 | 2026-11-27 | feature | open | NUnit tests for AuditLog and FileBotStage outcome mapping. | — |
@@ -290,4 +290,64 @@ updated: 2026-10-03
 | MB-T66 | 2026-11-27 | feature | open | NUnit tests for VariationCatalog seeding and a MasterVariations regression run through NameParser. | — |
 | MB-T67 | 2026-11-27 | feature | open | NUnit tests for the WPF shell PipelineRunner path guard and settings shaping. | — |
 | MB-T68 | 2026-11-27 | feature | open | Version bump and BIBLE/README brought to the milestone state. | — |
-| MB-T69 | 2026-11-27 | docs | open | Bump MediaButler (and MediaButler.Wpf) to 5.0.0 per HOUSE-LAW-1, update docs/BIBLE.md section 6 (verified state: list the new AuditLog, FileBotStage, PipelineRunner, BaseSettings, VariationCatalog, MasterVariations and Wpf PipelineRunner test classes) and section 7 (point at docs/RELEASE.md), and README status; build MediaButler.slnx clean. | — |
+| MB-T69 | 2026-11-27 | docs | open | Bump MediaButler (and MediaButler.Wpf) to 5.0.0 per HOUSE-LAW-1, update docs/BIBLE.md section 6 (verified state: list the new AuditLog, FileBotStage, PipelineRunner, BaseSettings, VariationCatalog, MasterVariations and Wpf PipelineRunner test classes) and section 7 (point at docs/RELEASE.md and docs/SPEC.md), and the status in docs/overview.md (README.md is a generated pointer); build MediaButler.slnx clean. | — |
+| MB-T70 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | 2afb60c |
+| MB-T71 | 2026-11-29 | chore | closed | README.md becomes the standard short pointer to the repo's MindAttic docs wiki page; its full content moves to docs/overview.md, the wiki front page (MAT-T355) | — |
+| MB-T72 | 2026-11-30 | feature | closed | Built: Cleaning and classification | built: MAT-T391 spec |
+| MB-T73 | 2026-11-30 | feature | closed | Built: Scan and classify | built: MAT-T391 spec |
+| MB-T74 | 2026-11-30 | feature | closed | As the owner, I want every top-level folder and loose video in an inbox classified (movie, season, multi-season, episode, pack, collection, extras, music, empty, unknown), so that each gets the right treatment. | built: MediaScanner.cs; MediaScannerTests |
+| MB-T75 | 2026-11-30 | feature | closed | As the owner, I want canonical Show - Season NN and Title (YYYY) names that round-trip unchanged, so that re-running on a clean library is a no-op. | built: NameParser.cs; NameParserTests, MB-LAW-2 |
+| MB-T76 | 2026-11-30 | feature | closed | As the owner, I want unclassifiable folders and loose files optionally classified through Legion, skipped on any failure, so that odd names get handled without wrong renames. | built: LegionFallbackParser.cs; LegionFallbackParserTests (MB-T2), MB-LAW-6 |
+| MB-T77 | 2026-11-30 | feature | closed | Built: Local clean-up | built: MAT-T391 spec |
+| MB-T78 | 2026-11-30 | feature | closed | As the owner, I want per-episode dumps and loose episode files filed into their Show - Season NN folder, so that seasons arrive whole. | built: RenameStage.cs; RenameStageTests |
+| MB-T79 | 2026-11-30 | feature | closed | As the owner, I want multi-movie packs split and collection husks hoisted into one Title (YYYY) folder per film, so that every movie stands alone. | built: RenameStage.cs; PathologicalLibraryPipelineTests |
+| MB-T80 | 2026-11-30 | feature | closed | As the owner, I want nested Season N subfolders lifted out of a multi-season dump, so that each season is filed on its own. | built: RenameStage.cs; RealWorldLibraryPipelineTests |
+| MB-T81 | 2026-11-30 | feature | closed | As the owner, I want video-less folders deleted only under the size floor and Extras/Specials/Bonus left and flagged, so that nothing of value is lost. | built: RenameStage.cs; MB-LAW-4 tests |
+| MB-T82 | 2026-11-30 | feature | closed | As the owner, I want audio-only folders recognised and moved as-is (or flagged), so that music is never renamed or deleted as empty. | built: MediaScanner/MoveStage music handling; BIBLE MB-S2 |
+| MB-T83 | 2026-11-30 | feature | closed | Built: Matching and moving | built: MAT-T391 spec |
+| MB-T84 | 2026-11-30 | feature | closed | Built: FileBot matching | built: MAT-T391 spec |
+| MB-T85 | 2026-11-30 | feature | closed | As the owner, I want FileBot to rename TV and movies from TheTVDB/TheMovieDB, with TEST mode in dry-run, so that names carry real titles. | built: FileBotStage.cs, FileBotClient.cs; FileBotClientTests |
+| MB-T86 | 2026-11-30 | feature | closed | As the owner, I want subtitles fetched with Vault-resolved OpenSubtitles credentials and artwork downloaded, so that the library is complete in Plex. | built: FileBotStage.cs; SubtitleCredentialsTests |
+| MB-T87 | 2026-11-30 | feature | closed | As the owner, I want my TVDB/TMDB id overrides honoured on every run, so that ambiguous titles match the show I mean. | built: f82b562 (MB-T28) |
+| MB-T88 | 2026-11-30 | feature | closed | Built: Library moves | built: MAT-T391 spec |
+| MB-T89 | 2026-11-30 | feature | closed | As the owner, I want seasons moved to TvDestination as flat Show - Season NN folders and movies to MoviesDestination as Title (YYYY), so that Plex reads them. | built: MoveStage.cs; MoveStageTests |
+| MB-T90 | 2026-11-30 | feature | closed | As the owner, I want a second dump of a season merged file by file, so that no episode is overwritten or filed twice. | built: SeasonMerger.cs; SeasonMergerTests (MB-T3), MB-LAW-9 |
+| MB-T91 | 2026-11-30 | feature | closed | As the owner, I want true duplicate movies and episodes resolved by KeepLargest or Flag, audit-logged, so that the better copy wins or a human decides. | built: DuplicateMovieActionTests, DuplicateEpisodeActionTests; 9db99ca (MB-T35) |
+| MB-T92 | 2026-11-30 | feature | closed | As the owner, I want year-tagged reboots routed to Show (YEAR) - Season NN once the library is disambiguated, so that two shows with one name stay apart. | built: MoveStage.IsShowDisambiguated; ParseSingleSeason_extracts_tv_year |
+| MB-T93 | 2026-11-30 | feature | closed | As the owner, I want mediabutler relocate to evict TV from the movies library and movies from the TV library, so that drifted folders come home. | built: RelocateStage.cs; RelocateStageTests, MB-LAW-5 |
+| MB-T94 | 2026-11-30 | feature | closed | Built: Safety | built: MAT-T391 spec |
+| MB-T95 | 2026-11-30 | feature | closed | Built: Safe by default | built: MAT-T391 spec |
+| MB-T96 | 2026-11-30 | feature | closed | As the owner, I want --dry-run to print every planned change and touch nothing, so that I can preview a run. | built: MB-LAW-1 tests |
+| MB-T97 | 2026-11-30 | feature | closed | As the owner, I want a run refused when a source overlaps a destination, so that the pipeline never eats its own output. | built: PathGuard.cs; PathGuardTests, MB-LAW-3 |
+| MB-T98 | 2026-11-30 | feature | closed | As the owner, I want exit codes 0, 1 and 2 (needs a human), combined across sources by severity, so that a scheduled run reports honestly. | built: PipelineRunner.cs; MB-LAW-8 tests |
+| MB-T99 | 2026-11-30 | feature | closed | As the owner, I want every rename, move and delete appended to a daily NDJSON audit log, so that I can see what happened. | built: AuditLog.cs |
+| MB-T100 | 2026-11-30 | feature | closed | As the owner, I want OpenSubtitles and LLM credentials resolved only through Vault, so that no secret sits in settings.json. | built: MB-LAW-7 tests |
+| MB-T101 | 2026-11-30 | feature | closed | Built: Front doors and configuration | built: MAT-T391 spec |
+| MB-T102 | 2026-11-30 | feature | closed | Built: Front doors | built: MAT-T391 spec |
+| MB-T103 | 2026-11-30 | feature | closed | As the owner, I want Spectre subcommands, an interactive menu and the mb.cmd shim, so that I can run any stage from a terminal. | built: Commands/*; CliEndToEndTests |
+| MB-T104 | 2026-11-30 | feature | closed | As the owner, I want ExtraSources, repeatable --source and --recursive container inboxes processed in one run, so that every inbox is swept at once. | built: PipelineRunner.EffectiveSources |
+| MB-T105 | 2026-11-30 | feature | closed | As an LLM client, I want mediabutler mcp to expose scan, status and run (dry-run by default) over stdio, so that an agent can drive the same engine. | built: McpServer.cs; McpServerTests, d69de0f (MB-T50) |
+| MB-T106 | 2026-11-30 | feature | closed | As the owner, I want a WPF window that runs the same pipeline with a dry-run-first Run page and LIVE confirmation, so that I can use it without a terminal. | built: MediaButler.Wpf, MediaButler.Wpf.UI; WpfAppSmokeTests 5/5 on desktop |
+| MB-T107 | 2026-11-30 | feature | closed | Built: Configuration and catalog | built: MAT-T391 spec |
+| MB-T108 | 2026-11-30 | feature | wont-do | a | MAT-T360: script slip, junk ticket; replaced by a proper story |
+| MB-T109 | 2026-11-30 | feature | wont-do | s | MAT-T360: script slip, junk ticket; replaced by a proper story |
+| MB-T110 | 2026-11-30 | feature | wont-do | u | MAT-T360: script slip, junk ticket; replaced by a proper story |
+| MB-T111 | 2026-11-30 | feature | closed | Built: Build and distribution | built: MAT-T391 spec |
+| MB-T112 | 2026-11-30 | feature | closed | Built: Install and publish | built: MAT-T391 spec |
+| MB-T113 | 2026-11-30 | feature | wont-do | r | MAT-T360: script slip, junk ticket; replaced by a proper story |
+| MB-T114 | 2026-11-30 | feature | wont-do | s | MAT-T360: script slip, junk ticket; replaced by a proper story |
+| MB-T115 | 2026-11-30 | feature | wont-do | u | MAT-T360: script slip, junk ticket; replaced by a proper story |
+| MB-T116 | 2026-11-30 | feature | closed | As the owner, I want every seen name recorded in a hand-editable variations.json whose sections pin categories, so that the parser learns my library. | built: VariationCatalog.cs; MB-LAW-10 tests |
+| MB-T117 | 2026-11-30 | feature | closed | As a visitor, I want a one-page brochure for MediaButler, so that I can see what it does. | built: 2afb60c (MB-T70) |
+| MB-T118 | 2026-11-30 | feature | open | The naming shapes cataloged in MasterVariations but not yet converted are filed automatically. | — |
+| MB-T119 | 2026-11-30 | feature | open | Daily shows named by air date are filed into year seasons. | — |
+| MB-T120 | 2026-11-30 | feature | open | As the owner, I want Daily.Show.2024.01.15-style files filed into Daily Show - Season 2024 with the date kept for FileBot, so that talk and news shows land in Plex. Acceptance: given a dated episode in the inbox, when the pipeline runs, then it lands in the year season and a dry-run shows the plan without moving it. | — |
+| MB-T121 | 2026-11-30 | feature | open | Absolute-numbered anime releases are mapped to seasons. | — |
+| MB-T122 | 2026-11-30 | feature | open | As the owner, I want [Group] Show - 01-style absolute-numbered releases consolidated and matched by FileBot absolute order into Show - Season NN, so that anime files like any other show. Acceptance: given an absolute-numbered dump, when the pipeline runs, then each episode lands in its season; an unresolvable number is flagged needs-manual, never guessed. | — |
+| MB-T123 | 2026-11-30 | feature | open | The desktop shell and live integrations are proven on a real desktop, then 6.0.0 ships. | — |
+| MB-T124 | 2026-11-30 | feature | open | The WPF smoke and accessibility suites run on a desktop runner. | — |
+| MB-T125 | 2026-11-30 | feature | open | As the owner, I want MediaButler.Wpf.UiTests and MediaButler.Wpf.AccessibilityTests run by the Orchestrator test gate on this desktop, so that the WPF shell is verified rather than partial. Acceptance: given main, when the gate runs, then both suites report pass and BIBLE section 6 marks the shell verified. | — |
+| MB-T126 | 2026-11-30 | feature | open | An opt-in harness exercises real FileBot and OpenSubtitles. | — |
+| MB-T127 | 2026-11-30 | feature | open | As the owner, I want an opt-in harness that runs a tiny sample library through real FileBot and OpenSubtitles when the binary and Vault credentials exist, and skips otherwise, so that the live paths are proven. Acceptance: given FileBot and credentials, when the harness runs, then names, artwork and subtitles come back; without them it reports skipped. | — |
+| MB-T128 | 2026-11-30 | feature | open | Fit and finish, docs current, owner sign-off. | — |
+| MB-T129 | 2026-11-30 | feature | open | As the owner, I want MediaButler bumped to 6.0.0 with BIBLE and docs/overview.md describing every naming case and the verified shell, deployed to R:, so that the finished tool is what I run. Acceptance: given the milestone work landed, when I run a dry-run then a live run on M:\Torrents, then the library comes out right. | — |

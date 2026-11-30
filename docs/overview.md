@@ -423,6 +423,12 @@ MediaButler.slnx                 solution file (all seven projects)
 
 The project page is this README on GitHub; MediaButler has no web deploy. `tools/build-readme.ps1` renders this README into `README.htm`.
 
+## Scope
+
+The complete product, every epic, feature and story built or still to build, is in [SPEC.md](SPEC.md), including
+what is never in the product. The current finish line is [RELEASE.md](RELEASE.md) (MS-33, the verified pipeline);
+after it, MS-163 (MediaButler 6.0: every naming case, every front door proven) finishes the product.
+
 ## Documentation
 
 This repo follows the MindAttic Codex documentation standard: a fact lives in exactly one layer, cross-referenced by stable ID.
