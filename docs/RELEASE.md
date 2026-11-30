@@ -32,8 +32,8 @@ Plex-ready TV and movie library, dry-run first, for the owner's own media librar
 ## 4. Epics, in priority order
 | Priority | Epic (ticket) | What it delivers | Features |
 |---|---|---|---|
-| 900 | MB-T62 Pipeline test coverage | Direct tests for the code that moves, renames and deletes files | MB-T64 Stage tests (990), MB-T65 Runner and CLI tests (980), MB-T66 Catalog regression tests (970) |
-| 800 | MB-T63 Shell guard and release | WPF overlap guard tests, then 5.0.0 with BIBLE and docs/overview.md at the milestone state | MB-T67 Shell guard tests (890), MB-T68 Release docs (880) |
+| 900 | MB-T62 File-moving code proven | Direct tests for the code that moves, renames and deletes files | MB-T64 Stage tests (990), MB-T65 Runner and CLI tests (980), MB-T66 Catalog regression tests (970), MB-T67 Shell guard tests (960) |
+| 800 | MB-T63 MediaButler 5.0.0 released | 5.0.0 with BIBLE and docs/overview.md at the milestone state | MB-T68 Polish and release 5.0.0 (880) |
 
 The complete product, built and unbuilt, is in [`docs/SPEC.md`](SPEC.md). After MS-33 comes MS-163 "MediaButler 6.0:
 every naming case, every front door proven" (epics MB-T118 Every naming case at 700 and MB-T123 Proven front doors and

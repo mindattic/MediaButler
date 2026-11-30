@@ -10,6 +10,8 @@ status: living
 > in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
 
 ## 1. Product definition
+
+**Place in the ecosystem:** A product (App) in `docs/ECOSYSTEM.md` §2.2: the owner's media-library butler.
 MediaButler is a Windows tool for the owner's own media library: a .NET console app, an optional WPF shell and an
 MCP server over one pipeline. It sweeps inboxes of messy torrent dumps, cleans and classifies the names locally,
 hands the survivors to FileBot for titles, artwork and subtitles, and moves everything into a canonical Plex layout,
@@ -185,7 +187,7 @@ reaches it.
   I run installed builds. Acceptance: Given Release, when Redeploy runs, then both exes start from R:.
   Evidence: 10bfc7c, ef9f356.
 
-### E6. Pipeline test coverage — MB-T62 — MS-33 (900)
+### E6. File-moving code proven — MB-T62 — MS-33 (900)
 Direct tests for the code that moves, renames and deletes files.
 #### F6.1 Stage tests — MB-T64 — MS-33 (990)
 - **T6.1.1 AuditLog tests** — MB-T4 — MS-33
@@ -208,13 +210,14 @@ Direct tests for the code that moves, renames and deletes files.
 - **T6.3.2 MasterVariations regression** — MB-T47 — MS-33
   As the owner, I want a data-driven test running every MasterVariations movie and TV entry through `NameParser`, so
   that a parser change can't silently misclassify a known shape.
-
-### E7. Shell guard and release — MB-T63 — MS-33 (800)
-#### F7.1 Shell guard tests — MB-T67 — MS-33 (890)
-- **T7.1.1 Wpf PipelineRunner tests** — MB-T42 — MS-33
+#### F6.4 Shell guard tests — MB-T67 — MS-33 (960; moved here from E7 on 2026-11-30, MAT-T470)
+- **T6.4.1 Wpf PipelineRunner tests** — MB-T42 — MS-33
   As the owner, I want tests for the shell runner's console restore, path validation and overlap, Fix Library and
   Relocate settings, and report caps, so that the shell can't bypass the guard.
-#### F7.2 Release docs (polish and release) — MB-T68 — MS-33 (880)
+
+### E7. MediaButler 5.0.0 released — MB-T63 — MS-33 (800)
+One feature by design: this epic is the milestone's closing polish-and-release step.
+#### F7.2 Polish and release 5.0.0 — MB-T68 — MS-33 (880)
 - **T7.2.1 Release 5.0.0** — MB-T69 — MS-33
   As the owner, I want MediaButler at 5.0.0 with BIBLE §6/§7 and `docs/overview.md` at the milestone state, so that
   the verified pipeline is what the docs describe. Acceptance: `MediaButler.slnx` builds clean; the owner signs off a
@@ -264,6 +267,7 @@ The naming shapes cataloged in `MasterVariations` but not yet converted are file
 - **Quality bar:** NUnit tests for every behaviour; build-only verification for agents (BIBLE §8).
 
 ## 6. Interfaces and dependencies
+- **Platform concerns** (docs/ECOSYSTEM.md §2.1): Credentials and settings: MindAttic.Vault. LLM calls: MindAttic.Legion (name fallback). Logging: MindAttic.Log. Shipping: the shared run menu.
 - **FileBot** (`filebot.exe`) for TheTVDB/TheMovieDB matching, artwork and OpenSubtitles.
 - **MindAttic.Vault** for settings, OpenSubtitles credentials and LLM keys; **MindAttic.Legion** for the LLM fallback.
 - **MindAttic.Log** for crash and app logging; **MindAttic.Agency** for the run menu and brochure.
@@ -279,3 +283,4 @@ The naming shapes cataloged in `MasterVariations` but not yet converted are file
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, RFC 0001, docs/overview.md, the code and the ticket history. The BIBLE §7 frontier (date-based TV, anime numbering, a desktop runner for the shell suites, a live FileBot/OpenSubtitles harness) became MS-163; the charter's display-only tests and loops moved to the Never list | MAT-T391 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 3 renamed (MB-T62, T63, T68), 0 buckets dissolved (MB-T63 "Shell guard and release" split: shell guard tests MB-T67 moved under MB-T62, MB-T63 is now the 5.0.0 polish-and-release epic), 15 requires added (0 cross-repo), 0 platform re-points | MAT-T470 |

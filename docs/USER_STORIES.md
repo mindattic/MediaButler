@@ -284,7 +284,7 @@ updated: 2026-10-03
 | MB-T60 | 2026-11-26 | feature | closed | MediaButler: adopt (or confirm) the shared run menu over deploy-lib.ps1, run Redeploy, and confirm its exe lands and starts at R:\MindAttic\Apps\MediaButler\Debug and \Release; repoint anything in the repo still naming an old deploy path. Outcome: both builds exist under R: and launch | already done: 10bfc7c + ef9f356 (MAT-T309/T317); mediabutler.exe and MediaButler.Wpf.exe in R:\MindAttic\Apps\MediaButler\Debug and Release |
 | MB-T61 | 2026-11-27 | chore | closed | Portfolio reset (MAT-T324): release charter (docs/RELEASE.md, one milestone), bible, and triage of every open ticket into epic>feature>task for: MediaButler, JellyFinPoster, MindAttic.Media.Capture, MindAttic.Media.Viewer | MediaButler 1da78e3, JellyFinPoster 47e3813, MindAttic.Media.Capture 9362ecb, MindAttic.Media.Viewer 139be5f |
 | MB-T62 | 2026-11-27 | feature | open | Direct NUnit tests for the code that moves, renames and deletes files: audit log, FileBot stage, runner orchestration, CLI flag overlay, variation catalog. | — |
-| MB-T63 | 2026-11-27 | feature | open | The desktop shell's overlap guard proven by tests, and the 5.0.0 release with BIBLE and README at the milestone state. | — |
+| MB-T63 | 2026-11-27 | feature | open | MediaButler 5.0.0 is released with its BIBLE and overview at the milestone state | — |
 | MB-T64 | 2026-11-27 | feature | open | NUnit tests for AuditLog and FileBotStage outcome mapping. | — |
 | MB-T65 | 2026-11-27 | feature | open | NUnit tests for PipelineRunner orchestration and the BaseSettings CLI flag overlay. | — |
 | MB-T66 | 2026-11-27 | feature | open | NUnit tests for VariationCatalog seeding and a MasterVariations regression run through NameParser. | — |
