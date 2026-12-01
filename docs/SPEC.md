@@ -283,4 +283,4 @@ The naming shapes cataloged in `MasterVariations` but not yet converted are file
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, RFC 0001, docs/overview.md, the code and the ticket history. The BIBLE §7 frontier (date-based TV, anime numbering, a desktop runner for the shell suites, a live FileBot/OpenSubtitles harness) became MS-163; the charter's display-only tests and loops moved to the Never list | MAT-T391 |
-| 2026-11-30 | MAT-T462 source-to-sea pass: 3 renamed (MB-T62, T63, T68), 0 buckets dissolved (MB-T63 "Shell guard and release" split: shell guard tests MB-T67 moved under MB-T62, MB-T63 is now the 5.0.0 polish-and-release epic), 15 requires added (0 cross-repo), 0 platform re-points | MAT-T470 |
+| 2026-11-30 | MAT-T462 single-source pass: 3 renamed (MB-T62, T63, T68), 0 buckets dissolved (MB-T63 "Shell guard and release" split: shell guard tests MB-T67 moved under MB-T62, MB-T63 is now the 5.0.0 polish-and-release epic), 15 requires added (0 cross-repo), 0 platform re-points | MAT-T470 |
