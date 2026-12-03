@@ -70,7 +70,7 @@ dotnet build MediaButler.slnx
 
 You should see a per-item log, then a final report with counts for renamed, hoisted, consolidated, split, moved, FileBot matches, artwork and subtitles, errors, and a `Needs manual fix` list. Run `.\mb.cmd` with no arguments for the interactive menu, where Settings are edited and saved to `%APPDATA%\MindAttic\MediaButler\settings.json`.
 
-To install it, use `run.ps1` (or a double-click on `run.bat`), the MindAttic standard run menu: **1) Redeploy** builds the console app and the optional WPF shell (`MediaButler.Wpf.exe`, beside `mediabutler.exe`), Debug and Release, into `R:\MindAttic\Apps\MediaButler\Debug` and `\Release`; **2) Run Debug** runs `mediabutler.exe` from the Debug copy (extra arguments pass through, e.g. `.\run.ps1 -RunDebug status`); **3) Run Release** starts the installed Release copy without building. Picks combine: `13` (or `-Redeploy -RunRelease`) is Deploy & Run. To open the shell, start `MediaButler.Wpf.exe` from either copy.
+To install it, use `run.ps1` (or a double-click on `run.bat`), the MindAttic standard run menu: **1) Redeploy** builds the console app and the optional WPF shell (`MediaButler.Wpf.exe`, beside `mediabutler.exe`), Release only, into `<Release folder>\MediaButler` (`R:\Apps\MediaButler` here; what `/release` does); **2) Run Debug** builds Debug and runs `mediabutler.exe` from the repo's `bin` (extra arguments pass through, e.g. `.\run.ps1 -RunDebug status`; Debug is never deployed); **3) Run Release** starts the installed Release copy without building. Picks combine: `13` (or `-Redeploy -RunRelease`) is Deploy & Run. To open the shell, start `MediaButler.Wpf.exe` from the deployed folder.
 
 ## How it works
 

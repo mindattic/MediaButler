@@ -14,7 +14,7 @@ Plex-ready TV and movie library, dry-run first, for the owner's own media librar
 
 ## 2. The milestone: MediaButler verified pipeline {#milestone}
 - **Milestone:** MS-33, "MediaButler verified pipeline"
-- **Published means:** an internal tool installed by `run.ps1` at `R:\MindAttic\Apps\MediaButler\{Debug,Release}`
+- **Published means:** an internal tool installed by `run.ps1` at `<Release folder>\MediaButler`
   (`mediabutler.exe` plus `MediaButler.Wpf.exe`); source on GitHub.
 - **The natural stopping point:** the pipeline already does everything the owner uses it for. What is missing is
   proof for the code that moves and deletes files: the audit log, the FileBot stage, the runner's orchestration,
@@ -24,7 +24,7 @@ Plex-ready TV and movie library, dry-run first, for the owner's own media librar
 
 ## 3. Done when (acceptance checks)
 1. build — `MediaButler.slnx` builds clean on main.
-2. exists — `R:\MindAttic\Apps\MediaButler\Release\mediabutler.exe` and `MediaButler.Wpf.exe`.
+2. exists — `<Release folder>\MediaButler\mediabutler.exe` and `MediaButler.Wpf.exe`.
 3. harness — `MediaButler.Tests` includes AuditLog, FileBotStage, PipelineRunner orchestration, BaseSettings
    overlay, VariationCatalog and MasterVariations regression tests.
 4. signoff — the owner runs `mb --dry-run run` then a live run on `M:\Torrents` and the library comes out right.

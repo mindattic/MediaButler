@@ -18,7 +18,7 @@ hands the survivors to FileBot for titles, artwork and subtitles, and moves ever
 dry-run first, idempotently, refusing to run when a source overlaps a destination. The finished product handles
 every naming shape the owner's library meets (including date-based TV and anime absolute numbering), has direct
 tests for every piece of code that moves, renames or deletes files, has its desktop shell and live FileBot and
-OpenSubtitles paths proven on a real desktop, and ships as 6.0.0 to `R:\MindAttic\Apps\MediaButler`.
+OpenSubtitles paths proven on a real desktop, and ships as 6.0.0 to `<Release folder>\MediaButler`.
 
 ## 2. Scope boundary
 ### 2.1 In the product
@@ -183,8 +183,8 @@ reaches it.
   As a visitor, I want a one-page brochure for MediaButler, so that I can see what it does. Acceptance: Given the
   Pages site, when I open it, then the brochure shows. Evidence: 2afb60c (MB-T70).
 - **S5.1.2 Deploy to R: with the shared run menu** — MB-T60 — built
-  As the owner, I want `run.ps1` to deploy the console app and WPF shell to `R:\MindAttic\Apps\MediaButler`, so that
-  I run installed builds. Acceptance: Given Release, when Redeploy runs, then both exes start from R:.
+  As the owner, I want `run.ps1` to deploy the console app and WPF shell to `<Release folder>\MediaButler`, so that
+  I run installed builds. Acceptance: Given Release, when Redeploy runs, then both exes start from the Release folder.
   Evidence: 10bfc7c, ef9f356.
 
 ### E6. File-moving code proven — MB-T62 — MS-33 (900)
