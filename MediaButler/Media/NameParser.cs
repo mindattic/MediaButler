@@ -112,9 +112,9 @@ public static class NameParser
         // Resolution
         @"2160p|1440p|1080p|720p|576p|480p|4K|" +
         // Video codec — [\s.]? handles both raw dots and post-Normalize spaces
-        @"AV1|X265|X264|x265|x264|h265|h264|HEVC|H[\s.]?265|H[\s.]?264|" +
-        // Audio codec
-        @"TrueHD|OPUS|AAC|AC3|DTS(?:[\s.-]?HDMA)?|DD\+?5[\s.]?1|DDP5[\s.]?1|DDPA|Atmos|" +
+        @"AV1|AVC|X265|X264|x265|x264|h265|h264|HEVC|H[\s.]?265|H[\s.]?264|" +
+        // Audio codec (DTS also anchors "DTS-HD MA"; bare DDP covers "DDP 5 1" / "DDP.5.1")
+        @"TrueHD|OPUS|AAC|AC3|DTS(?:[\s.-]?HDMA)?|DD\+?5[\s.]?1|DDP5[\s.]?1|DDPA|DDP|Atmos|" +
         // HDR / vision
         @"DoVi|MULTiSUBS?|MULTi|HDR|DV|" +
         // Bit depth
@@ -124,7 +124,7 @@ public static class NameParser
         // Broadcaster codes (SBS = Special Broadcasting Service, AU)
         @"SBS|" +
         // Language / subtitle codes (appear before quality tokens when scene packs pre-tag language)
-        @"ITA|iTA|ENG|EnG|FRE|LAT|" +
+        @"ITA|iTA|ENG|EnG|FRE|LAT|JAP|" +
         // Container
         @"Mp4|MP4|mp4|AVI|MKV)(?![A-Za-z]).*$",
         RegexOptions.Compiled);

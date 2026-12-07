@@ -169,6 +169,13 @@ public class NameParserTests
     [TestCase("Django Unchained 2012 1080p Blu-ray Remux AVC DTS-HD MA 5.1 - KRaLiMaRKo",           "Django Unchained",               2012)]
     [TestCase("Once.Upon.a.Time.in.Hollywood.2019.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-FGT",        "Once Upon a Time in Hollywood",  2019)]
     [TestCase("The Death Of Robin Hood (2026) [RETAIL DKSUBS] [1080p] [WEBRip] [5.1] [YTS.GG - YTS.BZ]", "The Death Of Robin Hood",   2026)]
+    // 2026-12-07 M:\Torrents live-run shapes (MB-T134: AVC, bare DDP, JAP; new groups SUJAIDR, MUSHR00M, SCOPE)
+    [TestCase("Blade Runner (1982) Final Cut 1080p BluRay.x264 SUJAIDR",                          "Blade Runner",                   1982)]
+    [TestCase("Dune.2021.1080p.BluRay.REMUX.AVC.DTS-HD.MA.TrueHD.7.1.Atmos-FGT",                   "Dune",                           2021)]
+    [TestCase("Primetime.2026.2160p.AMZN.WEB-DL.DV.HDR10+.DDP5.1.H265.MP4-BTM",                    "Primetime",                      2026)]
+    [TestCase("Resident.Evil.2026.2160p.iT.WEB-DL.DV.HDR10+.DDP.5.1.Atmos.H265.MP4-BTM",           "Resident Evil",                  2026)]
+    [TestCase("The End of Oak Street 2026 2160p AMZN WEB-DL DDP5 1 HDR H 265-SCOPE",               "The End of Oak Street",          2026)]
+    [TestCase("The Odyssey 2026 2160p UHD BDRip HEVC 10bit HDR DTS-HD.MA.5.1 MUSHR00M",            "The Odyssey",                    2026)]
     public void ParseMovie_extracts_title_and_year(string input, string expectedTitle, int expectedYear)
     {
         var (title, year) = NameParser.ParseMovie(input);
