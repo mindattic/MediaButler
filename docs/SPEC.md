@@ -27,7 +27,7 @@ OpenSubtitles paths proven on a real desktop, and ships as 6.0.0 to `<Release fo
 - FileBot matching (titles, artwork, subtitles), library moves into the flat Plex layout, merges, duplicate policies,
   reboot-safe TV routing and the `relocate` command.
 - Safety: dry-run, overlap refusal, size-floored deletes, three exit codes, the audit log, Vault-only secrets.
-- Front doors: CLI and interactive menu, the `mb.cmd` shim, the WPF shell and the MCP server.
+- Front doors: CLI and interactive menu, the `mb.cmd` shim, the WPF shell, the Electron app (E10) and the MCP server.
 - Tests for every mutating stage, the shared run menu deploy, the brochure page.
 
 ### 2.2 Never in the product
@@ -257,6 +257,43 @@ The naming shapes cataloged in `MasterVariations` but not yet converted are file
   Acceptance: Given the milestone work landed, when I run a dry-run then a live run on `M:\Torrents` with daily and
   anime dumps, then the library comes out right.
 
+### E10. Electron app — MB-T137 — (1000)
+MediaButler gets an Electron desktop app, `MediaButler.Electron.exe`, on the shared MindAttic.Components.Electron kit
+over a headless `MediaButler.UiHost` (MindAttic.Components `docs/electron/ARCHITECTURE.md`). Electron becomes the
+standard desktop front door (owner, 2026-12-07, MAT-T587); the WPF/Blazor window `MediaButler.Wpf.exe` stays
+installed and keeps the sections above. The old window has no tray, shortcuts, deep links or single-instance rule, so
+this epic has no desktop-integration feature. Every leaf is a level:task with build-only verification.
+#### F10.1 Runner model and UiHost — MB-T138 — (1090)
+- **S10.1.1 Runner is UI-neutral** — MB-T139
+  Acceptance: `PipelineRunner`, `ConsoleCaptureWriter` and an action catalog move from `MediaButler.Wpf.UI/Services`
+  into the MediaButler project with no Razor reference; the Blazor window behaves as before.
+- **S10.1.2 UiHost serves the Run page** — MB-T141
+  Acceptance: `MediaButler.UiHost.exe` hosts the runner on MindAttic.Components.Electron.Host; every Run page action
+  is a host method; header, busy and log are state, log lines arrive as batched events; settings-manifest switch, key
+  import and crash logging match `MediaButler.Wpf/App.xaml.cs`.
+#### F10.2 Electron app scaffold — MB-T144 — (1080)
+- Task MB-T145: `MediaButler.Electron` scaffolded on the kit; main supervises the UiHost; `contract.ts` mirrors the
+  host methods; window 1100x900 (min 800x600) titled MediaButler.
+#### F10.3 Run page and dialogs — MB-T146 — (1070)
+- **S10.3.1 Run page at parity** — MB-T147 (replaces `Layout/TabShell.razor`, `Pages/Run.razor`, `Run.razor.cs`)
+  Acceptance: header with settings cog, dry-run switch and DRY RUN/LIVE badge, paths and FileBot lines; Pipeline and
+  Library Tools buttons with tooltips word for word; busy state disables everything; Clear log; the log streams and
+  stays scrolled; focus refreshes the header.
+- **S10.3.2 Dialogs at parity** — MB-T150 (replaces `Shared/ConfirmDialog.razor`, `Services/DialogService.cs`, the
+  dialog half of `wwwroot/js/interop.js`)
+  Acceptance: LIVE confirmations for Run Full Pipeline and Move to Plex; Fix Library prompt (260 max) then Movies/TV
+  choice; Relocate prompt pre-filled; focus trap, Esc cancels, focus restored, screen-reader labels.
+#### F10.4 Build and release beside the WPF window — MB-T152 — (1060)
+- **S10.4.1 Ships beside the WPF window** — MB-T153
+  Acceptance: run.ps1 Redeploy and /release ship `MediaButler.UiHost.exe` and `MediaButler.Electron.exe` to
+  `R:\Apps\MediaButler` beside `MediaButler.Wpf.exe` and `mediabutler.exe`, which still start.
+#### F10.5 Parity check and default switch — MB-T156 — (1050)
+- **S10.5.1 Parity recorded, default switched** — MB-T157
+  Acceptance: `docs/electron/PARITY.md` records every MB-T147/MB-T150 behaviour side by side in both apps; only then
+  does `MediaButler.Electron.exe` become the default desktop front door; `MediaButler.Wpf.exe` stays installed.
+- **S10.5.2 SPEC Electron section** — MB-T160
+  Acceptance: this section exists and the sections above are intact.
+
 ## 5. Non-functional requirements
 - **Platform:** Windows; `net10.0-windows` console app, WPF shell on `net10.0-windows10.0.19041.0`.
 - **Data and storage:** settings and keys through MindAttic Vault; `variations.json` and the daily NDJSON audit log
@@ -284,3 +321,4 @@ The naming shapes cataloged in `MasterVariations` but not yet converted are file
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, RFC 0001, docs/overview.md, the code and the ticket history. The BIBLE §7 frontier (date-based TV, anime numbering, a desktop runner for the shell suites, a live FileBot/OpenSubtitles harness) became MS-163; the charter's display-only tests and loops moved to the Never list | MAT-T391 |
 | 2026-11-30 | MAT-T462 single-source pass: 3 renamed (MB-T62, T63, T68), 0 buckets dissolved (MB-T63 "Shell guard and release" split: shell guard tests MB-T67 moved under MB-T62, MB-T63 is now the 5.0.0 polish-and-release epic), 15 requires added (0 cross-repo), 0 platform re-points | MAT-T470 |
+| 2026-12-07 | E10 Electron app added (MB-T137, band 1000): UiHost, Electron scaffold, Run page and dialogs, release beside the WPF window, parity check and default switch; the WPF window stays | MAT-T587 |
