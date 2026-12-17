@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
+    <ApplicationIcon>..\assets\icon.ico</ApplicationIcon>
     <OutputType>WinExe</OutputType>
     <!--
       WebView2's WPF composition control (Microsoft.Web.WebView2.Wpf) needs
