@@ -45,6 +45,8 @@ $Override = @{
     # deploys beside it. The shell publishes first: it brings along the console's plain apphost, which the console's
     # own publish then replaces with its single-file mediabutler.exe.
     Exe  = 'mediabutler.exe'
+    # The MindAttic Apps shortcut opens the windowed shell (MAT-T705).
+    ShortcutTarget = 'MediaButler.Wpf.exe'
     Plan = @{ Kind = 'dotnet'; Projects = @("$PSScriptRoot\MediaButler.Wpf\MediaButler.Wpf.csproj", "$PSScriptRoot\MediaButler\MediaButler.csproj") }
 }
 
