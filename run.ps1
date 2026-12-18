@@ -41,12 +41,13 @@ $ErrorActionPreference = 'Stop'
 
 # The override block: every key is optional; delete what you don't need. See deploy-lib.ps1's header for each key.
 $Override = @{
-    # The console app (its no-argument interactive menu) is what runs; the optional WPF shell, MediaButler.Wpf.exe,
+    # The console app (its no-argument interactive menu) is what Run Debug runs; the WPF shell, MediaButler.Wpf.exe,
     # deploys beside it. The shell publishes first: it brings along the console's plain apphost, which the console's
     # own publish then replaces with its single-file mediabutler.exe.
     Exe  = 'mediabutler.exe'
-    # The MindAttic Apps shortcut opens the windowed shell (MAT-T705).
-    ShortcutTarget = 'MediaButler.Wpf.exe'
+    # Run Release and the MindAttic Apps shortcut both open the windowed shell (MAT-T705, MAT-T715); Run Debug keeps
+    # the console app.
+    ReleaseExe = 'MediaButler.Wpf.exe'
     Plan = @{ Kind = 'dotnet'; Projects = @("$PSScriptRoot\MediaButler.Wpf\MediaButler.Wpf.csproj", "$PSScriptRoot\MediaButler\MediaButler.csproj") }
 }
 
