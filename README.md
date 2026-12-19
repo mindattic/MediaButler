@@ -2,7 +2,7 @@
 # MediaButler
 
 <!-- mindattic:showcase -->
-**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/mediabutler/)**
+[![MediaButler tour](https://mindattic.com/projects/mediabutler/shots/mediabutler-shot-00.jpg)](https://mindattic.com/projects/mediabutler/)
 <!-- /mindattic:showcase -->
 
 Point MediaButler at a folder of messy torrent dumps and get a Plex-ready TV and movie library back: names cleaned, matched by FileBot, duplicates resolved, with a dry run before anything moves.
