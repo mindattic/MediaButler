@@ -1,10 +1,7 @@
+using MediaButler.Contract;
 using MindAttic.Components.Electron.Host;
 
 namespace MediaButler.UiHost.Methods;
-
-/// <summary>Event <see cref="LogStream.LinesEvent"/>: consecutive log lines.</summary>
-/// <param name="FirstSequence">The number of <c>Lines[0]</c>; each line after it is one higher.</param>
-public sealed record LogLines(long FirstSequence, IReadOnlyList<string> Lines);
 
 /// <summary>
 /// The Run page's output log. Numbers every line and sends them to the pages in batches, because a full run
@@ -13,8 +10,6 @@ public sealed record LogLines(long FirstSequence, IReadOnlyList<string> Lines);
 /// </summary>
 public sealed class LogStream : IDisposable
 {
-    public const string LinesEvent = "log.lines";
-
     /// <summary>How many of the newest lines the log holds, as in the WPF shell.</summary>
     public const int MaxLines = 2000;
 
@@ -68,8 +63,8 @@ public sealed class LogStream : IDisposable
                 position = new RunLog(length, sequence);
                 pending.Clear();
             }
-            events.Publish(LinesEvent, batch);
-            state.SetLog(position.Length, position.Sequence);
+            events.Publish(MediaButlerEventNames.LogLines, batch);
+            state.SetLog(position);
         }
     }
 
@@ -85,7 +80,7 @@ public sealed class LogStream : IDisposable
                 length = 0;
                 last = sequence;
             }
-            state.SetLog(0, last);
+            state.SetLog(new RunLog(0, last));
         }
     }
 

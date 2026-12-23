@@ -1,16 +1,10 @@
 using System.Diagnostics;
+using MediaButler.Contract;
 using MediaButler.Desktop;
 using MediaButler.Settings;
 using MindAttic.Components.Electron.Host;
 
 namespace MediaButler.UiHost.Methods;
-
-/// <summary>Event <see cref="ActionRuns.FinishedEvent"/>: an action ended.</summary>
-/// <param name="Label">The label the log header shows, with the mode when the action has one.</param>
-/// <param name="Report">The summary, already in the log; null when the action prints none or failed.</param>
-/// <param name="Error">Why it failed; null when it ran to the end.</param>
-public sealed record RunFinished(
-    PipelineAction Action, string Label, double ElapsedSeconds, string? Report, string? Error);
 
 /// <summary>
 /// Runs one action at a time in the background, with the log and busy wording of the WPF shell's
@@ -24,15 +18,13 @@ public sealed class ActionRuns(
     IElectronEvents events,
     ILogger<ActionRuns> logger)
 {
-    public const string FinishedEvent = "run.finished";
-
     // Guards running together with the busy state, so the two never disagree.
     private readonly Lock gate = new();
     private bool running;
 
     /// <summary>Starts <paramref name="action"/> and returns its label without waiting for it to end.</summary>
     /// <exception cref="HostMethodException">Another action is running.</exception>
-    public string Start(PipelineAction action, string? folder)
+    public string Start(Desktop.PipelineAction action, string? folder)
     {
         string label;
         lock (gate)
@@ -62,7 +54,7 @@ public sealed class ActionRuns(
         if (running) throw new HostMethodException(JsonRpcErrorCodes.Busy, "An action is already running.");
     }
 
-    private void Execute(PipelineAction action, string label, string? folder)
+    private void Execute(Desktop.PipelineAction action, string label, string? folder)
     {
         var clock = Stopwatch.StartNew();
         string? report = null;
@@ -104,6 +96,8 @@ public sealed class ActionRuns(
             running = false;
             state.SetBusy(false, busyText);
         }
-        events.Publish(FinishedEvent, new RunFinished(action, label, clock.Elapsed.TotalSeconds, report, error));
+        events.Publish(
+            MediaButlerEventNames.RunFinished,
+            new RunFinished(action.ToContract(), label, clock.Elapsed.TotalSeconds, report, error));
     }
 }

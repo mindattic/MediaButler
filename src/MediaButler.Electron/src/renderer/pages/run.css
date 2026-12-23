@@ -1,0 +1,7 @@
+/* Layout only: every look comes from the kit's controls and the --ma-* tokens. */
+
+.mb-page {
+  box-sizing: border-box;
+  padding: var(--ma-space-4);
+  overflow-wrap: anywhere;
+}

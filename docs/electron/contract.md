@@ -1,7 +1,8 @@
 # UiHost contract
 
 What `MediaButler.UiHost.exe` serves to the Electron Run page: methods, state and events. The source is
-`MediaButler.UiHost/Methods` and `MediaButler.UiHost/RunState.cs`; change this page with them. The transport
+`src/MediaButler.Electron/contract.ts`; change this page with it, then run `npm run contract` there to regenerate the C#
+in `MediaButler.UiHost/Contract`. The transport
 (connecting, subscribing to state, error frames) is the kit's, in MindAttic.Components `docs/electron/PROTOCOL.md`.
 
 Names are camelCase on the wire. Every field is always present; `| null` marks the ones that can be null.
@@ -25,6 +26,12 @@ Names are camelCase on the wire. Every field is always present; `| null` marks t
 |---|---|
 | 1005 busy | `actions.run` or `settings.setDryRun` while an action runs. |
 | -32602 invalid params | A param is missing or malformed, `action` is unknown, or `folder` is blank for an action that needs one. |
+
+### Opening a window turns dry-run back on
+
+The host starts in dry-run, but a window can open on a host that is already running and was left LIVE. So the page
+calls `settings.setDryRun` with `true` when it opens (`useDryRunOnOpen`), and starts no action until that has worked.
+While an action still runs the host refuses it, so the page shows that it is LIVE and tries again when the action ends.
 
 ### The page asks before a live run
 

@@ -1,3 +1,4 @@
+using MediaButler.Contract;
 using MediaButler.Desktop;
 using MediaButler.Diagnostics;
 using MediaButler.Settings;
@@ -32,11 +33,11 @@ builder.Services.AddSingleton<DesktopRunner>();
 builder.Services.AddSingleton<RunState>();
 builder.Services.AddSingleton<LogStream>();
 builder.Services.AddSingleton<ActionRuns>();
+builder.AddContract<IMediaButlerMethods, RunPageMethods>();
 
 using var app = builder.Build();
 
 app.MapElectronHost();
-app.MapHostMethods<RunPageMethods>();
 // A second host's Run() starts nothing and returns, but this runs before it: Start() must not flip the running
 // host back to dry-run.
 if (app.Services.GetRequiredService<IElectronHostInfo>().IsPrimary)
