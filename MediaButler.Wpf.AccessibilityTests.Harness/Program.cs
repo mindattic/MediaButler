@@ -1,3 +1,4 @@
+using MediaButler.Desktop;
 using MediaButler.Settings;
 using MediaButler.Wpf.AccessibilityTests.Harness.Components;
 using MediaButler.Wpf.UI.Services;
@@ -28,7 +29,7 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 });
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddSingleton<SettingsService>();
-builder.Services.AddSingleton<PipelineRunner>();
+builder.Services.AddSingleton<DesktopRunner>();
 // ConfirmDialog.razor injects the concrete DialogService, not just
 // IDialogService — see MediaButler.Wpf/App.xaml.cs for the same fix.
 builder.Services.AddSingleton<DialogService>();

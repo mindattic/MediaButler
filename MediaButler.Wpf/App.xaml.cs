@@ -1,4 +1,5 @@
 using System.Windows;
+using MediaButler.Desktop;
 using MediaButler.Diagnostics;
 using MediaButler.Settings;
 using MediaButler.Wpf.UI.Services;
@@ -41,7 +42,7 @@ public partial class App : Application
         services.AddBlazorWebViewDeveloperTools();
 #endif
         services.AddSingleton<SettingsService>();
-        services.AddSingleton<PipelineRunner>();
+        services.AddSingleton<DesktopRunner>();
         // ConfirmDialog.razor injects the concrete DialogService (it needs
         // .Current/.OnChange/.Complete, not just the IDialogService surface),
         // so both must resolve to the same instance.

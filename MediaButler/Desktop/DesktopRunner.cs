@@ -4,11 +4,11 @@ using MediaButler.Pipeline;
 using MediaButler.Settings;
 using MediaButler.Ui;
 
-namespace MediaButler.Wpf.UI.Services;
+namespace MediaButler.Desktop;
 
 /// <summary>
-/// Executes MediaButler pipeline actions from the WPF/Blazor shell. Mirrors the
-/// orchestration logic in <c>MediaButler.Pipeline.PipelineRunner</c>'s
+/// Executes MediaButler pipeline actions for a desktop shell. Mirrors the
+/// orchestration logic in <see cref="PipelineRunner"/>'s
 /// headless methods, but returns the populated <see cref="PipelineReport"/>
 /// instead of an exit code and captures all <see cref="Console"/> output via
 /// <see cref="ConsoleCaptureWriter"/> so the UI can display a live log.
@@ -20,34 +20,19 @@ namespace MediaButler.Wpf.UI.Services;
 /// two windows or background timers ever race.
 /// </para>
 /// </summary>
-public sealed class PipelineRunner
+public sealed class DesktopRunner
 {
     private static readonly object consoleLock = new();
     private readonly SettingsService settings;
 
-    public PipelineRunner(SettingsService settings) => this.settings = settings;
+    public DesktopRunner(SettingsService settings) => this.settings = settings;
 
     public SettingsService SettingsService => settings;
-
-    public enum PipelineAction
-    {
-        RunFull,
-        Rename,
-        FileBotTv,
-        FileBotMovies,
-        FileBotSubtitles,
-        Move,
-        Relocate,
-        FixLibraryMovies,
-        FixLibraryTv,
-        Status,
-        Scan,
-    }
 
     /// <summary>
     /// Run the named action with output captured into <paramref name="onLine"/>.
     /// Always called from a background thread; the sink itself must marshal to
-    /// the UI thread (use Blazor's <c>InvokeAsync</c>).
+    /// the UI thread (in Blazor, <c>InvokeAsync</c>).
     /// </summary>
     public PipelineReport Run(PipelineAction action, Action<string> onLine, string? folderOverride = null)
     {
@@ -195,7 +180,7 @@ public sealed class PipelineRunner
     /// </summary>
     private static void ForEachSource(MediaButlerSettings s, Action<MediaButlerSettings> body)
     {
-        var sources = global::MediaButler.Pipeline.PipelineRunner.EffectiveSources(s);
+        var sources = PipelineRunner.EffectiveSources(s);
         if (sources.Count == 0) { Console.WriteLine("No source path configured."); return; }
         foreach (var src in sources)
         {
@@ -204,7 +189,7 @@ public sealed class PipelineRunner
                 Console.WriteLine();
                 Console.WriteLine($"==== Source: {src} ====");
             }
-            var perSource = global::MediaButler.Pipeline.PipelineRunner.Clone(s);
+            var perSource = PipelineRunner.Clone(s);
             perSource.SourcePath   = src;
             perSource.ExtraSources = Array.Empty<string>();
             body(perSource);

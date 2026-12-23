@@ -121,8 +121,9 @@ user-extendable corpus.
 - **`MediaButler.Tests/`** ✅ — NUnit test project covering parser, scanner, stages, guards, CLI.
 - **`MediaButler.Wpf.UI/`** 🟡 — Razor Class Library: the WPF shell's markup (`Pages/Run.razor`,
   `Layout/TabShell.razor`, `Shared/ConfirmDialog.razor`; no settings page since LAMP, MB-T27: the
-  header cog calls `SettingsCog.Open()` -> `VaultSettings.Open("MediaButler")`) plus its own
-  `Services/PipelineRunner` and `ConsoleCaptureWriter`.
+  header cog calls `SettingsCog.Open()` -> `VaultSettings.Open("MediaButler")`) plus its
+  `DialogService`. The runner it drives is `MediaButler/Desktop/`: `DesktopRunner`, `ConsoleCaptureWriter` and
+  `ActionCatalog` (button labels, tooltips, LIVE confirmations, prompts), free of any Razor reference.
   WCAG 2.2 AA: real `<label for>` associations, `role="switch"`/`aria-checked` toggles, a labeled settings cog button, `aria-live="polite"` status regions (never the log pane), and the
   same already-audited contrast colors as CSS custom properties.
 - **`MediaButler.Wpf/`** 🟡 — optional WPF + BlazorWebView GUI shell (`net10.0-windows10.0.19041.0`

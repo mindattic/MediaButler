@@ -14,22 +14,22 @@
     <section aria-labelledby="pipeline-heading" class="button-group">
         <h2 id="pipeline-heading">Pipeline</h2>
         <div class="button-row">
-            <button type="button" class="primary" title="Rename + FileBot rename/artwork/subtitles + Move to Plex" disabled="@(busy || dialogInFlight)" @onclick="OnRunFull">Run Full Pipeline</button>
-            <button type="button" title="Stage 1: clean folder names, hoist nested seasons, wrap loose movie files" disabled="@(busy || dialogInFlight)" @onclick="OnRename">Rename &amp; Hoist</button>
-            <button type="button" title="Stage 2a: rename TV episodes via TheTVDB + fetch artwork" disabled="@(busy || dialogInFlight)" @onclick="OnFileBotTv">FileBot TV</button>
-            <button type="button" title="Stage 2b: rename movies via TheMovieDB + fetch artwork" disabled="@(busy || dialogInFlight)" @onclick="OnFileBotMovies">FileBot Movies</button>
-            <button type="button" title="Stage 3: download subtitles via OpenSubtitles" disabled="@(busy || dialogInFlight)" @onclick="OnFileBotSubtitles">FileBot Subtitles</button>
-            <button type="button" title="Stage 4: move renamed folders to TV/Movies/Music destinations" disabled="@(busy || dialogInFlight)" @onclick="OnMove">Move to Plex</button>
+            <button type="button" class="primary" title="@ActionCatalog.For(PipelineAction.RunFull).Tooltip" disabled="@(busy || dialogInFlight)" @onclick="OnRunFull">@ActionCatalog.For(PipelineAction.RunFull).ButtonLabel</button>
+            <button type="button" title="@ActionCatalog.For(PipelineAction.Rename).Tooltip" disabled="@(busy || dialogInFlight)" @onclick="OnRename">@ActionCatalog.For(PipelineAction.Rename).ButtonLabel</button>
+            <button type="button" title="@ActionCatalog.For(PipelineAction.FileBotTv).Tooltip" disabled="@(busy || dialogInFlight)" @onclick="OnFileBotTv">@ActionCatalog.For(PipelineAction.FileBotTv).ButtonLabel</button>
+            <button type="button" title="@ActionCatalog.For(PipelineAction.FileBotMovies).Tooltip" disabled="@(busy || dialogInFlight)" @onclick="OnFileBotMovies">@ActionCatalog.For(PipelineAction.FileBotMovies).ButtonLabel</button>
+            <button type="button" title="@ActionCatalog.For(PipelineAction.FileBotSubtitles).Tooltip" disabled="@(busy || dialogInFlight)" @onclick="OnFileBotSubtitles">@ActionCatalog.For(PipelineAction.FileBotSubtitles).ButtonLabel</button>
+            <button type="button" title="@ActionCatalog.For(PipelineAction.Move).Tooltip" disabled="@(busy || dialogInFlight)" @onclick="OnMove">@ActionCatalog.For(PipelineAction.Move).ButtonLabel</button>
         </div>
     </section>
 
     <section aria-labelledby="library-heading" class="button-group">
         <h2 id="library-heading">Library Tools</h2>
         <div class="button-row">
-            <button type="button" title="Re-run FileBot rename + folder sync + artwork against an existing Movies or TV folder" disabled="@(busy || dialogInFlight)" @onclick="OnFixLibrary">Fix Library…</button>
-            <button type="button" title="Scan a destination folder and evict items whose kind doesn't belong" disabled="@(busy || dialogInFlight)" @onclick="OnRelocate">Relocate…</button>
-            <button type="button" title="List everything MediaButler sees in the source — no changes made" disabled="@(busy || dialogInFlight)" @onclick="OnScan">Scan Inbox</button>
-            <button type="button" title="Show settings, FileBot status, OpenSubtitles credentials, and inbox summary" disabled="@(busy || dialogInFlight)" @onclick="OnStatus">Status</button>
+            <button type="button" title="@ActionCatalog.For(PipelineAction.FixLibraryMovies).Tooltip" disabled="@(busy || dialogInFlight)" @onclick="OnFixLibrary">@ActionCatalog.For(PipelineAction.FixLibraryMovies).ButtonLabel</button>
+            <button type="button" title="@ActionCatalog.For(PipelineAction.Relocate).Tooltip" disabled="@(busy || dialogInFlight)" @onclick="OnRelocate">@ActionCatalog.For(PipelineAction.Relocate).ButtonLabel</button>
+            <button type="button" title="@ActionCatalog.For(PipelineAction.Scan).Tooltip" disabled="@(busy || dialogInFlight)" @onclick="OnScan">@ActionCatalog.For(PipelineAction.Scan).ButtonLabel</button>
+            <button type="button" title="@ActionCatalog.For(PipelineAction.Status).Tooltip" disabled="@(busy || dialogInFlight)" @onclick="OnStatus">@ActionCatalog.For(PipelineAction.Status).ButtonLabel</button>
         </div>
 
         <div class="status-row">

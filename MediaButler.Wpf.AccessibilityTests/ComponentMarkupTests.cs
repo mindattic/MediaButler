@@ -1,5 +1,6 @@
 using AngleSharp.Html.Parser;
 using Bunit;
+using MediaButler.Desktop;
 using MediaButler.Settings;
 using MediaButler.Wpf.UI.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,7 +31,7 @@ public class ComponentMarkupTests
         ctx = new Bunit.TestContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         ctx.Services.AddSingleton(new SettingsService());
-        ctx.Services.AddSingleton<PipelineRunner>();
+        ctx.Services.AddSingleton<DesktopRunner>();
         ctx.Services.AddSingleton<DialogService>();
         ctx.Services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogService>());
     }

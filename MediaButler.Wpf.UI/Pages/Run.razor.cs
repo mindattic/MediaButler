@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
+using MediaButler.Desktop;
 using MediaButler.FileBot;
 using MediaButler.Settings;
 using MediaButler.Wpf.UI.Services;
@@ -10,7 +11,7 @@ namespace MediaButler.Wpf.UI.Pages;
 public partial class Run : ComponentBase, IDisposable
 {
     [Inject] private SettingsService SettingsSvc { get; set; } = null!;
-    [Inject] private PipelineRunner Runner { get; set; } = null!;
+    [Inject] private DesktopRunner Runner { get; set; } = null!;
     [Inject] private IDialogService Dialogs { get; set; } = null!;
     [Inject] private IJSRuntime JS { get; set; } = null!;
 
@@ -97,10 +98,22 @@ public partial class Run : ComponentBase, IDisposable
         StateHasChanged();
     }
 
-    private async Task OnRunFull()
+    private Task OnRunFull()          => ConfirmAndExecute(PipelineAction.RunFull);
+    private Task OnRename()           => Execute(PipelineAction.Rename);
+    private Task OnFileBotTv()        => Execute(PipelineAction.FileBotTv);
+    private Task OnFileBotMovies()    => Execute(PipelineAction.FileBotMovies);
+    private Task OnFileBotSubtitles() => Execute(PipelineAction.FileBotSubtitles);
+    private Task OnMove()             => ConfirmAndExecute(PipelineAction.Move);
+    private Task OnFixLibrary()       => PromptAndExecute(PipelineAction.FixLibraryMovies);
+    private Task OnRelocate()         => PromptAndExecute(PipelineAction.Relocate);
+    private Task OnScan()             => Execute(PipelineAction.Scan);
+    private Task OnStatus()           => Execute(PipelineAction.Status);
+
+    /// <summary>Runs the action, asking its <see cref="LiveConfirmation"/> first when dry-run is off.</summary>
+    private async Task ConfirmAndExecute(PipelineAction action)
     {
         if (busy || dialogInFlight) return;
-        if (!SettingsSvc.Load().DryRun)
+        if (ActionCatalog.For(action).LiveConfirmation is { } confirmation && !SettingsSvc.Load().DryRun)
         {
             bool ok;
             dialogInFlight = true;
@@ -108,10 +121,10 @@ public partial class Run : ComponentBase, IDisposable
             try
             {
                 ok = await Dialogs.ConfirmAsync(
-                    "Run Full Pipeline — LIVE",
-                    "This will rename files, run FileBot, and permanently move everything to your Plex library. This cannot be easily undone.\n\nContinue in LIVE mode?",
-                    acceptText: "Run Pipeline",
-                    cancelText: "Cancel");
+                    confirmation.Title,
+                    confirmation.Message,
+                    confirmation.AcceptText,
+                    confirmation.CancelText);
             }
             finally
             {
@@ -119,104 +132,49 @@ public partial class Run : ComponentBase, IDisposable
             }
             if (!ok) { StateHasChanged(); return; }
         }
-        await Execute(PipelineRunner.PipelineAction.RunFull, LabelFor("Run Full Pipeline"));
+        await Execute(action);
     }
 
-    private Task OnRename()           => Execute(PipelineRunner.PipelineAction.Rename,          LabelFor("Rename & Hoist"));
-    private Task OnFileBotTv()        => Execute(PipelineRunner.PipelineAction.FileBotTv,        LabelFor("FileBot: TV"));
-    private Task OnFileBotMovies()    => Execute(PipelineRunner.PipelineAction.FileBotMovies,    LabelFor("FileBot: Movies"));
-    private Task OnFileBotSubtitles() => Execute(PipelineRunner.PipelineAction.FileBotSubtitles, LabelFor("FileBot: Subtitles"));
-
-    private async Task OnMove()
+    /// <summary>
+    /// Asks the action's <see cref="FolderPrompt"/>, then its <see cref="ActionChoice"/> if it has one,
+    /// and runs the chosen action on that folder.
+    /// </summary>
+    private async Task PromptAndExecute(PipelineAction action)
     {
         if (busy || dialogInFlight) return;
-        if (!SettingsSvc.Load().DryRun)
-        {
-            bool ok;
-            dialogInFlight = true;
-            StateHasChanged();
-            try
-            {
-                ok = await Dialogs.ConfirmAsync(
-                    "Move to Plex — LIVE",
-                    "This will permanently move all renamed folders from the inbox to your TV and Movies destinations.\n\nContinue in LIVE mode?",
-                    acceptText: "Move Files",
-                    cancelText: "Cancel");
-            }
-            finally
-            {
-                dialogInFlight = false;
-            }
-            if (!ok) { StateHasChanged(); return; }
-        }
-        await Execute(PipelineRunner.PipelineAction.Move, LabelFor("Move to Plex"));
-    }
-
-    private Task OnScan()   => Execute(PipelineRunner.PipelineAction.Scan, "Scan");
-    private Task OnStatus() => Execute(PipelineRunner.PipelineAction.Status, "Status");
-
-    /// <summary>Tag the visible action label with the current DryRun state so the log header announces it.</summary>
-    private string LabelFor(string action) =>
-        SettingsSvc.Load().DryRun ? action + " [DRY RUN]" : action + " [LIVE]";
-
-    private async Task OnFixLibrary()
-    {
-        if (busy || dialogInFlight) return;
+        var info = ActionCatalog.For(action);
+        var prompt = info.FolderPrompt!;
+        var initialValue = prompt.StartsWithSourcePath ? SettingsSvc.Load().SourcePath : "";
+        string? folder;
         dialogInFlight = true;
         StateHasChanged();
-        string? folder;
-        string? kind;
         try
         {
-            folder = await Dialogs.PromptAsync(
-                "Fix Library Folder",
-                "Library folder to fix (e.g. M:\\Movies  or  M:\\TV\\Criminal Minds):",
-                initialValue: "",
-                maxLength: 260);
+            folder = await Dialogs.PromptAsync(prompt.Title, prompt.Message, initialValue, prompt.MaxLength);
             if (string.IsNullOrWhiteSpace(folder)) return;
 
-            kind = await Dialogs.ChooseAsync("Content type in this folder:", "Cancel", "Movies", "TV Shows");
-            if (kind is null) return;
+            if (info.Choice is { } choice)
+            {
+                var picked = await Dialogs.ChooseAsync(
+                    choice.Title, choice.CancelText, choice.Options.Select(o => o.Label).ToArray());
+                if (picked is null) return;
+                action = choice.Options.First(o => o.Label == picked).Action;
+            }
         }
         finally
         {
             dialogInFlight = false;
             StateHasChanged();
         }
-
-        var action = kind == "Movies"
-            ? PipelineRunner.PipelineAction.FixLibraryMovies
-            : PipelineRunner.PipelineAction.FixLibraryTv;
-        await Execute(action, $"Fix Library ({kind})", folder);
+        await Execute(action, folder);
     }
 
-    private async Task OnRelocate()
-    {
-        if (busy || dialogInFlight) return;
-        var s = SettingsSvc.Load();
-        string? folder;
-        dialogInFlight = true;
-        StateHasChanged();
-        try
-        {
-            folder = await Dialogs.PromptAsync(
-                "Relocate",
-                "Folder to scan (e.g. M:\\Movies or M:\\TV):",
-                initialValue: s.SourcePath,
-                maxLength: 260);
-        }
-        finally
-        {
-            dialogInFlight = false;
-            StateHasChanged();
-        }
-        if (string.IsNullOrWhiteSpace(folder)) return;
-        await Execute(PipelineRunner.PipelineAction.Relocate, LabelFor("Relocate"), folder);
-    }
-
-    private async Task Execute(PipelineRunner.PipelineAction action, string label, string? folderOverride = null)
+    private async Task Execute(PipelineAction action, string? folderOverride = null)
     {
         if (busy) return;
+        var info = ActionCatalog.For(action);
+        // The label carries the current mode so the log header announces it.
+        var label = info.LabelFor(SettingsSvc.Load().DryRun);
         busy = true;
         busyText = label + " — running…";
         AppendLine($"=== {label} ===");
@@ -226,8 +184,8 @@ public partial class Run : ComponentBase, IDisposable
         try
         {
             var report = await Task.Run(() => Runner.Run(action, AppendLine, folderOverride));
-            if (IsPipelineAction(action))
-                AppendLine(PipelineRunner.FormatReport(SettingsSvc.Load(), report));
+            if (info.PrintsReport)
+                AppendLine(DesktopRunner.FormatReport(SettingsSvc.Load(), report));
             var elapsed = DateTime.Now - startedAt;
             busyText = $"{label} done in {elapsed.TotalSeconds:F1}s";
         }
@@ -243,17 +201,6 @@ public partial class Run : ComponentBase, IDisposable
             StateHasChanged();
         }
     }
-
-    private static bool IsPipelineAction(PipelineRunner.PipelineAction a) =>
-        a is PipelineRunner.PipelineAction.RunFull
-          or PipelineRunner.PipelineAction.Rename
-          or PipelineRunner.PipelineAction.FileBotTv
-          or PipelineRunner.PipelineAction.FileBotMovies
-          or PipelineRunner.PipelineAction.FileBotSubtitles
-          or PipelineRunner.PipelineAction.Move
-          or PipelineRunner.PipelineAction.Relocate
-          or PipelineRunner.PipelineAction.FixLibraryMovies
-          or PipelineRunner.PipelineAction.FixLibraryTv;
 
     private void AppendLine(string line)
     {

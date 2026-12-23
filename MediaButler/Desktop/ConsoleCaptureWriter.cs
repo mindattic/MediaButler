@@ -1,13 +1,13 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace MediaButler.Wpf.UI.Services;
+namespace MediaButler.Desktop;
 
 /// <summary>
 /// TextWriter that captures every <see cref="Console.Write"/> / <see cref="Console.WriteLine"/>
 /// call and forwards the produced text to a sink delegate. Used to redirect
-/// the existing CLI pipeline's <c>Console</c> output into the WPF/Blazor output log
-/// without modifying the MediaButler library.
+/// the CLI pipeline's <c>Console</c> output into a desktop shell's output log
+/// without changing the pipeline stages.
 ///
 /// <para>
 /// Lines are flushed to the sink as soon as a newline is written. Partial
