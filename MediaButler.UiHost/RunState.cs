@@ -6,7 +6,9 @@ namespace MediaButler.UiHost;
 
 /// <summary>State path <see cref="RunState.HeaderPath"/>: the Run page's header strip.</summary>
 /// <param name="ModeBadge">"DRY RUN" or "LIVE".</param>
-public sealed record RunHeader(bool DryRun, string ModeBadge, string PathsLine, string FileBotLine);
+/// <param name="SourcePath">Pre-fills a folder prompt that starts with the source path.</param>
+public sealed record RunHeader(
+    bool DryRun, string ModeBadge, string PathsLine, string FileBotLine, string SourcePath);
 
 /// <summary>State path <see cref="RunState.BusyPath"/>: whether an action is running, and the status text.</summary>
 public sealed record RunBusy(bool Busy, string BusyText);
@@ -26,6 +28,9 @@ public sealed class RunState(SettingsService settings, IElectronState state)
     public const string BusyPath = "run.busy";
     public const string LogPath = "run.log";
 
+    // Two refreshes at once could otherwise publish the older settings last and show the wrong mode.
+    private readonly Lock headerLock = new();
+
     /// <summary>Publishes the first value of every path. Like every GUI launch, it begins in dry-run mode.</summary>
     public void Start()
     {
@@ -37,17 +42,23 @@ public sealed class RunState(SettingsService settings, IElectronState state)
     }
 
     /// <summary>Re-reads the header from the saved settings, which MindAttic Vault can change at any time.</summary>
-    public void RefreshHeader()
+    public RunHeader RefreshHeader()
     {
-        var s = settings.Load();
-        var fileBot = FileBotClient.TryLocate(s.FileBotPath);
-        state.Set(HeaderPath, new RunHeader(
-            s.DryRun,
-            s.DryRun ? "DRY RUN" : "LIVE",
-            $"Source: {s.SourcePath}    TV: {s.TvDestination}    Movies: {s.MoviesDestination}",
-            fileBot is null
-                ? "FileBot: NOT FOUND — set FileBot executable in Settings (MindAttic Vault)"
-                : "FileBot: " + fileBot));
+        lock (headerLock)
+        {
+            var s = settings.Load();
+            var fileBot = FileBotClient.TryLocate(s.FileBotPath);
+            var header = new RunHeader(
+                s.DryRun,
+                s.DryRun ? "DRY RUN" : "LIVE",
+                $"Source: {s.SourcePath}    TV: {s.TvDestination}    Movies: {s.MoviesDestination}",
+                fileBot is null
+                    ? "FileBot: NOT FOUND — set FileBot executable in Settings (MindAttic Vault)"
+                    : "FileBot: " + fileBot,
+                s.SourcePath);
+            state.Set(HeaderPath, header);
+            return header;
+        }
     }
 
     public void SetBusy(bool busy, string text) => state.Set(BusyPath, new RunBusy(busy, text));

@@ -124,7 +124,7 @@ To install it, use `run.ps1` (or a double-click on `run.bat`), the MindAttic sta
 | --- | --- | --- |
 | `MediaButler/` | The console app: Spectre.Console CLI, interactive menu and MCP server. References `MindAttic.Vault` and `MindAttic.Legion`. | done |
 | `MediaButler.Tests/` | NUnit coverage for the parser, scanner, pipeline stages, guards, CLI and MCP server. | done |
-| `MediaButler.UiHost/` | Headless host for the Electron app: starts `MindAttic.Components.Electron.Host` and publishes the Run page's header, busy and log position as state. No methods yet (MB-T143). | partial |
+| `MediaButler.UiHost/` | Headless host for the Electron app: starts `MindAttic.Components.Electron.Host` and publishes the Run page's header, busy and log position as state. Its methods run actions, toggle dry-run, clear the log, refresh the header and open settings; log lines stream as batched events ([contract](electron/contract.md)). The Electron app that calls it is not built yet (MB-T145). | partial |
 | `MediaButler.Wpf.UI/` | Razor Class Library: the shell's markup (WCAG 2.2 AA) plus its `DialogService`; it runs the pipeline through `MediaButler/Desktop/`. | partial |
 | `MediaButler.Wpf/` | Optional WPF + BlazorWebView GUI shell (`net10.0-windows10.0.19041.0`) hosting `MediaButler.Wpf.UI.App`. Windows desktop only; not part of the headless test gate. | partial |
 | `MediaButler.Wpf.UiTests/` | FlaUI smoke tests that drive the WPF shell's window and buttons. Windows desktop only. | partial |
@@ -409,7 +409,7 @@ MediaButler/                     the console app (this is what mb.cmd runs)
   Program.cs                     Spectre.Console.Cli wiring and subcommand registration
 
 MediaButler.Tests/               NUnit test project (headless gate)
-MediaButler.UiHost/              headless Electron Host: Program.cs, RunState.cs
+MediaButler.UiHost/              headless Electron Host: Program.cs, RunState.cs, Methods/
 MediaButler.Wpf.UI/              Razor Class Library: the shell's markup and services
   Pages/                         Run.razor
   Layout/, Shared/               TabShell.razor (tabs), ConfirmDialog.razor (accessible modal)

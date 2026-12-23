@@ -2,6 +2,7 @@ using MediaButler.Desktop;
 using MediaButler.Diagnostics;
 using MediaButler.Settings;
 using MediaButler.UiHost;
+using MediaButler.UiHost.Methods;
 using MindAttic.Components.Electron.Host;
 using MindAttic.Vault.Credentials;
 using MindAttic.Vault.Settings.Manifest;
@@ -29,6 +30,8 @@ builder.AddElectronHost(host =>
 builder.Services.AddSingleton<SettingsService>();
 builder.Services.AddSingleton<DesktopRunner>();
 builder.Services.AddSingleton<RunState>();
+builder.Services.AddSingleton<LogStream>();
+builder.Services.AddSingleton<ActionRuns>();
 
 using var app = builder.Build();
 
@@ -41,5 +44,6 @@ if (!app.Services.GetRequiredService<IElectronHostInfo>().IsPrimary)
 }
 
 app.MapElectronHost();
+app.MapHostMethods<RunPageMethods>();
 app.Services.GetRequiredService<RunState>().Start();
 app.Run();
