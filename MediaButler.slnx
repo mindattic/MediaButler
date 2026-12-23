@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="MediaButler/MediaButler.csproj" />
   <Project Path="MediaButler.Tests/MediaButler.Tests.csproj" />
+  <Project Path="MediaButler.UiHost/MediaButler.UiHost.csproj" />
   <Project Path="MediaButler.Wpf.UI/MediaButler.Wpf.UI.csproj" />
   <Project Path="MediaButler.Wpf/MediaButler.Wpf.csproj" />
   <Project Path="MediaButler.Wpf.UiTests/MediaButler.Wpf.UiTests.csproj" />
