@@ -35,15 +35,10 @@ builder.Services.AddSingleton<ActionRuns>();
 
 using var app = builder.Build();
 
-// A second host must not flip the running one back to dry-run. It also stops here rather than in Run():
-// Electron.Host 5.0.0 cancels Kestrel's start, which throws and would land in the crash log.
-if (!app.Services.GetRequiredService<IElectronHostInfo>().IsPrimary)
-{
-    app.Logger.LogWarning("Another MediaButler.UiHost is already running for this user; this one exits");
-    return;
-}
-
 app.MapElectronHost();
 app.MapHostMethods<RunPageMethods>();
-app.Services.GetRequiredService<RunState>().Start();
+// A second host's Run() starts nothing and returns, but this runs before it: Start() must not flip the running
+// host back to dry-run.
+if (app.Services.GetRequiredService<IElectronHostInfo>().IsPrimary)
+    app.Services.GetRequiredService<RunState>().Start();
 app.Run();
