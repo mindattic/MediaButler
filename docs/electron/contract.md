@@ -1,6 +1,7 @@
 # UiHost contract
 
-What `MediaButler.UiHost.exe` serves to the Electron Run page: methods, state and events. The source is
+What `MediaButler.UiHost.exe` serves to the Electron Run page: methods, state and events. How it ships, and what the
+page does for the person using it, is in [desktop.md](desktop.md). The source is
 `src/MediaButler.Electron/contract.ts`; change this page with it, then run `npm run contract` there to regenerate the C#
 in `MediaButler.UiHost/Contract`. The transport
 (connecting, subscribing to state, error frames) is the kit's, in MindAttic.Components `docs/electron/PROTOCOL.md`.

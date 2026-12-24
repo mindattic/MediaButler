@@ -18,9 +18,9 @@ TourGroup file.
 | Caller | Where | Mark |
 |---|---|---|
 | TourGroup entry `MediaButler` (`kind: "app"`) | `Auto.GamePlay/tours/mindattic.tourgroup.json:668` | repointed: AUTO-T147 |
-| MindAttic Apps shortcut | `R:\Apps\MindAttic Apps\MediaButler.lnk` -> `R:\Apps\MediaButler\MediaButler.Wpf.exe`, no arguments; written by deploy-lib from `run.ps1:50` | repointed: MB-T159 |
-| Run Release | `run.ps1:50` (`ReleaseExe`) | repointed: MB-T159 |
-| Redeploy and `/release` | `run.ps1:51` (the `Plan` publishes the WPF project) | repointed: MB-T152; the WPF project leaves the plan in MB-T174 |
+| MindAttic Apps shortcut | `R:\Apps\MindAttic Apps\MediaButler.lnk` -> `R:\Apps\MediaButler\MediaButler.Wpf.exe`, no arguments; written by deploy-lib from `ReleaseExe` (`run.ps1:54`) | repointed: MB-T159 |
+| Run (`-RunRelease`) | `run.ps1:54` (`ReleaseExe`) | repointed: MB-T159 |
+| Redeploy and `/release` | `.agent/publish.json:5` (`beside` publishes the WPF project next to the Electron app, see [electron/desktop.md](electron/desktop.md)) | repointed: MB-T154; the WPF project leaves `beside` in MB-T174 |
 | UI smoke tests (FlaUI) start the Debug exe | `MediaButler.Wpf.UiTests/WpfAppSmokeTests.cs:75`, `:210-211` | deleted with the WPF app: MB-T174 |
 
 `MindAttic.Scheduler` has no MediaButler job. The console app `mediabutler.exe` is a separate program, stays as it
