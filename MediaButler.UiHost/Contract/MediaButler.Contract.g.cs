@@ -92,6 +92,15 @@ public sealed record SettingsOpenResult(
 
 public sealed record HeaderRefreshParams();
 
+public sealed record LogGetParams();
+
+/// <param name="LogId">Which log the numbers belong to; every host process starts a new one at line 1.</param>
+/// <param name="FirstSequence">The number of lines[0]; each line after it is one higher.</param>
+public sealed record LogLines(
+    [property: JsonPropertyName("logId")] string LogId,
+    [property: JsonPropertyName("firstSequence")] long FirstSequence,
+    [property: JsonPropertyName("lines")] IReadOnlyList<string> Lines);
+
 public sealed record LogClearParams();
 
 public sealed record LogClearResult();
@@ -109,16 +118,11 @@ public sealed record RunBusy(
     [property: JsonPropertyName("busy")] bool Busy,
     [property: JsonPropertyName("busyText")] string BusyText);
 
-/// <param name="Length">Lines the log holds, at most 2000; 0 after a clear.</param>
-/// <param name="Sequence">Number of the last line written since the host started; a clear doesn't reset it.</param>
+/// <param name="LogId">The log clearedThrough belongs to.</param>
+/// <param name="ClearedThrough">Number of the last line cleared; null before the first clear.</param>
 public sealed record RunLog(
-    [property: JsonPropertyName("length")] long Length,
-    [property: JsonPropertyName("sequence")] long Sequence);
-
-/// <param name="FirstSequence">The number of lines[0]; each line after it is one higher.</param>
-public sealed record LogLines(
-    [property: JsonPropertyName("firstSequence")] long FirstSequence,
-    [property: JsonPropertyName("lines")] IReadOnlyList<string> Lines);
+    [property: JsonPropertyName("logId")] string LogId,
+    [property: JsonPropertyName("clearedThrough")] long? ClearedThrough);
 
 /// <param name="Label">The label the log header shows, with the mode when the action has one.</param>
 /// <param name="Report">The summary, already in the log; null when the action prints none or failed.</param>
@@ -137,6 +141,7 @@ public static class MediaButlerMethodNames
     public const string SettingsSetDryRun = "settings.setDryRun";
     public const string SettingsOpen = "settings.open";
     public const string HeaderRefresh = "header.refresh";
+    public const string LogGet = "log.get";
     public const string LogClear = "log.clear";
     public const string ActionsRun = "actions.run";
 }

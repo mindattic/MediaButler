@@ -4,9 +4,10 @@ import { host } from "../host";
 import { useDryRunOnOpen } from "../useDryRunOnOpen";
 import { RunActions, type PipelineAction } from "./RunActions";
 import { RunHeader } from "./RunHeader";
+import { RunLog } from "./RunLog";
 import "./run.css";
 
-/** The window's one page: the mode, the folders and FileBot, and the buttons that start an action. */
+/** The window's one page: the mode, the folders and FileBot, the buttons that start an action, and the log. */
 export function RunPage() {
   const connected = host.useConnectionState().state === "open";
   const header = host.useHostState("run.header");
@@ -80,6 +81,7 @@ export function RunPage() {
         onRun={(action) => void onRun(action)}
         onClearLog={() => void request(() => clearLog({}))}
       />
+      <RunLog />
     </main>
   );
 }

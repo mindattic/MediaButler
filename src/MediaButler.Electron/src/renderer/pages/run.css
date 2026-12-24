@@ -57,3 +57,31 @@
 .mb-muted {
   color: var(--ma-muted);
 }
+
+/* The kit's LogView as plain lines of text: the host's lines have no time or level. */
+.mb-log .ma-logview {
+  height: 420px;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: var(--ma-text-sm);
+}
+
+/* The bar always takes its space, so a long line that arrives can't push the newest line out of view. */
+.mb-log .ma-logview__viewport {
+  overflow-x: scroll;
+}
+
+/* As wide as the longest line, so all of it can be scrolled to. */
+.mb-log .ma-logview__content {
+  width: max(100%, calc(var(--mb-log-columns) * 1ch + 2 * var(--ma-space-4)));
+}
+
+.mb-log .ma-logview__row,
+.mb-log .ma-logview__row:not(:has(.ma-logview__source)) {
+  grid-template-columns: minmax(0, 1fr);
+  white-space: pre;
+}
+
+.mb-log .ma-logview__time,
+.mb-log .ma-logview__level {
+  display: none;
+}

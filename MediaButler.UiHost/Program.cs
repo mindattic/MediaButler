@@ -41,5 +41,8 @@ app.MapElectronHost();
 // A second host's Run() starts nothing and returns, but this runs before it: Start() must not flip the running
 // host back to dry-run.
 if (app.Services.GetRequiredService<IElectronHostInfo>().IsPrimary)
+{
     app.Services.GetRequiredService<RunState>().Start();
+    app.Services.GetRequiredService<LogStream>().Start();
+}
 app.Run();

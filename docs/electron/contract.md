@@ -14,6 +14,7 @@ Names are camelCase on the wire. Every field is always present; `| null` marks t
 | `catalog.get` | none | `{ actions: ActionInfo[] }` | The wording of every action, in button order. It never changes while the host runs. |
 | `settings.setDryRun` | `{ dryRun }` | `RunHeader` | Saves the dry-run switch and updates `run.header`. Refused while busy. |
 | `actions.run` | `{ action, folder? }` | `{ label }` | Starts an action and returns at once; `run.finished` says when it ends. Refused while busy. |
+| `log.get` | none | `{ logId, firstSequence, lines[] }` | The lines the host holds, at most the newest 2000. With none, `firstSequence` is the number the next line gets. |
 | `log.clear` | none | `{}` | Empties the log on every page. |
 | `header.refresh` | none | `RunHeader` | Re-reads the settings and updates `run.header`. Call it when the window gets focus, because MindAttic Vault can change them. |
 | `settings.open` | none | `{ opened, message }` | Opens MindAttic Vault at the MediaButler tab. Show `message` either way. |
@@ -58,21 +59,29 @@ decide from `run.header`: Vault may have switched dry-run off since it was publi
 |---|---|---|
 | `run.header` | `RunHeader`: `{ dryRun, modeBadge, pathsLine, fileBotLine, sourcePath }` | `modeBadge` is `DRY RUN` or `LIVE`. The host starts in dry-run, and refreshes this after every run. |
 | `run.busy` | `{ busy, busyText }` | `busyText` is the status line, `Ready.` at the start. |
-| `run.log` | `{ length, sequence }` | `sequence` is the number of the last line written since the host started. `length` is how many lines the log holds, at most 2000. |
+| `run.log` | `{ logId, clearedThrough \| null }` | `clearedThrough` is the number of the last line `log.clear` removed, null before the first clear. |
 
 ## Events
 
 | Event | Payload | When |
 |---|---|---|
-| `event.log.lines` | `{ firstSequence, lines[] }` | New log lines, batched about every 100 ms. `lines[0]` is number `firstSequence` and the rest follow on. |
+| `event.log.lines` | `{ logId, firstSequence, lines[] }` | New log lines, batched about every 100 ms, or at 500 lines when they come faster. `lines[0]` is number `firstSequence` and the rest follow on. |
 | `event.run.finished` | `{ action, label, elapsedSeconds, report \| null, error \| null }` | An action ended, after its last `event.log.lines`. `error` is null when it ran to the end; problems with single files are in `report`. |
 
 `report` is already in the log, so don't append it again. It is null for `status` and `scan`, and after a failure.
 
 ### Keeping the log
 
-Append each batch, then drop every line whose number is `run.log.sequence - run.log.length` or lower. That one rule
-applies the 2000-line cap and `log.clear`, whichever order the event and the state arrive in.
+Lines are numbered from 1 for as long as the host process lives; a clear doesn't restart them. A new host starts a new
+log, with a new `logId`. So a line is identified by its `logId` and its number.
 
-Events are not replayed. A page that opens or reconnects sees only the lines written from then on, and the host does
-not keep the earlier ones.
+Events are not replayed, so a page calls `log.get` every time its connection opens. It holds the batches that arrive
+until the answer does, then adds the answer and those batches, skipping every number it already has. A batch that starts
+later than the next expected number means lines were missed: call `log.get` again. When the answer starts too late as
+well, the host no longer has the lines between; the page says so in the log.
+
+When `clearedThrough` changes, drop that log's lines up to it and every line from an earlier host. Lines from an earlier
+host otherwise stay, because after a crash they say what it had done. `logBuffer.ts` does all of this.
+
+The page shows the newest 2000 lines. While the person has scrolled up it drops none (up to 20,000), so the lines they
+are reading don't move.

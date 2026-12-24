@@ -31,6 +31,10 @@ public interface IMediaButlerMethods
     [HostMethod(MediaButlerMethodNames.HeaderRefresh)]
     Task<RunHeader> HeaderRefreshAsync(HeaderRefreshParams parameters, CancellationToken cancellationToken);
 
+    /// <summary>The lines the host holds, at most the newest 2000. With none, firstSequence is the number the next line gets.</summary>
+    [HostMethod(MediaButlerMethodNames.LogGet)]
+    Task<LogLines> LogGetAsync(LogGetParams parameters, CancellationToken cancellationToken);
+
     /// <summary>Empties the log on every page.</summary>
     [HostMethod(MediaButlerMethodNames.LogClear)]
     Task<LogClearResult> LogClearAsync(LogClearParams parameters, CancellationToken cancellationToken);

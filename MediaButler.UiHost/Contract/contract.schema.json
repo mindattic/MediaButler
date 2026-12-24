@@ -308,6 +308,40 @@
         "additionalProperties": false
       }
     },
+    "log.get": {
+      "description": "The lines the host holds, at most the newest 2000. With none, firstSequence is the number the next line gets.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "logId": {
+            "type": "string",
+            "description": "Which log the numbers belong to; every host process starts a new one at line 1."
+          },
+          "firstSequence": {
+            "type": "integer",
+            "description": "The number of lines[0]; each line after it is one higher."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "logId",
+          "firstSequence",
+          "lines"
+        ],
+        "additionalProperties": false
+      }
+    },
     "log.clear": {
       "description": "Empties the log on every page.",
       "params": {
@@ -426,18 +460,25 @@
     "run.log": {
       "type": "object",
       "properties": {
-        "length": {
-          "type": "integer",
-          "description": "Lines the log holds, at most 2000; 0 after a clear."
+        "logId": {
+          "type": "string",
+          "description": "The log clearedThrough belongs to."
         },
-        "sequence": {
-          "type": "integer",
-          "description": "Number of the last line written since the host started; a clear doesn't reset it."
+        "clearedThrough": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Number of the last line cleared; null before the first clear."
         }
       },
       "required": [
-        "length",
-        "sequence"
+        "logId",
+        "clearedThrough"
       ],
       "additionalProperties": false
     }
@@ -446,6 +487,10 @@
     "log.lines": {
       "type": "object",
       "properties": {
+        "logId": {
+          "type": "string",
+          "description": "Which log the numbers belong to; every host process starts a new one at line 1."
+        },
         "firstSequence": {
           "type": "integer",
           "description": "The number of lines[0]; each line after it is one higher."
@@ -458,6 +503,7 @@
         }
       },
       "required": [
+        "logId",
         "firstSequence",
         "lines"
       ],

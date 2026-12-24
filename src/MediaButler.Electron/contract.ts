@@ -64,6 +64,14 @@ const RunHeader = t
   })
   .named("RunHeader");
 
+const LogLines = t
+  .object({
+    logId: t.string().describe("Which log the numbers belong to; every host process starts a new one at line 1."),
+    firstSequence: t.integer().describe("The number of lines[0]; each line after it is one higher."),
+    lines: t.array(t.string()),
+  })
+  .named("LogLines");
+
 export default defineContract({
   name: "MediaButler",
   namespace: "MediaButler.Contract",
@@ -87,6 +95,12 @@ export default defineContract({
       params: t.object({}),
       result: RunHeader,
       description: "Re-reads the settings, which MindAttic Vault can change, and updates run.header.",
+    },
+    "log.get": {
+      params: t.object({}),
+      result: LogLines,
+      description:
+        "The lines the host holds, at most the newest 2000. With none, firstSequence is the number the next line gets.",
     },
     "log.clear": {
       params: t.object({}),
@@ -112,24 +126,23 @@ export default defineContract({
       .named("RunBusy"),
     "run.log": t
       .object({
-        length: t.integer().describe("Lines the log holds, at most 2000; 0 after a clear."),
-        sequence: t.integer().describe("Number of the last line written since the host started; a clear doesn't reset it."),
+        logId: t.string().describe("The log clearedThrough belongs to."),
+        clearedThrough: t
+          .nullable(t.integer())
+          .describe("Number of the last line cleared; null before the first clear."),
       })
       .named("RunLog"),
   },
   events: {
-    "log.lines": t
-      .object({
-        firstSequence: t.integer().describe("The number of lines[0]; each line after it is one higher."),
-        lines: t.array(t.string()),
-      })
-      .named("LogLines"),
+    "log.lines": LogLines,
     "run.finished": t
       .object({
         action: PipelineAction,
         label: t.string().describe("The label the log header shows, with the mode when the action has one."),
         elapsedSeconds: t.number(),
-        report: t.nullable(t.string()).describe("The summary, already in the log; null when the action prints none or failed."),
+        report: t
+          .nullable(t.string())
+          .describe("The summary, already in the log; null when the action prints none or failed."),
         error: t.nullable(t.string()).describe("Why it failed; null when it ran to the end."),
       })
       .named("RunFinished"),

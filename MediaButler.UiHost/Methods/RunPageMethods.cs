@@ -30,6 +30,9 @@ public sealed class RunPageMethods(SettingsService settings, RunState state, Log
     public Task<RunHeader> HeaderRefreshAsync(HeaderRefreshParams parameters, CancellationToken cancellationToken) =>
         Task.FromResult(state.RefreshHeader());
 
+    public Task<LogLines> LogGetAsync(LogGetParams parameters, CancellationToken cancellationToken) =>
+        Task.FromResult(log.Read());
+
     public Task<LogClearResult> LogClearAsync(LogClearParams parameters, CancellationToken cancellationToken)
     {
         log.Clear();
