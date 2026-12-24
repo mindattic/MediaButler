@@ -1,0 +1,6 @@
+{
+  "kind": "electron",
+  "app": "src/MediaButler.Electron",
+  "uiHost": "MediaButler.UiHost/MediaButler.UiHost.csproj",
+  "beside": ["MediaButler.Wpf/MediaButler.Wpf.csproj", "MediaButler/MediaButler.csproj"]
+}

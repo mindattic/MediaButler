@@ -1,16 +1,19 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    This repo's run menu: 1) Redeploy  2) Run Debug  3) Run Release  (the MindAttic standard, MAT-T279).
+    This repo's run menu: 1) Run  2) Redeploy  3) Exit  (the MindAttic standard, MAT-T279).
 
 .DESCRIPTION
     Copied from MindAttic.Agency\shared\templates\run.ps1 (Write-RunPs1 in deploy-lib.ps1). run.bat beside it
     (Write-RunBat) opens the same menu on a double-click. Everything else lives in deploy-lib.ps1's Invoke-AppRun:
-      1) Redeploy     build Release and deploy it to <Temp folder>\Apps\<repo> (what /release does)
-      2) Run Debug    from the repo: .NET builds Debug and runs it from bin in this console (extra arguments pass
-                      through); Unity/Unreal open the project in the editor. Debug is never deployed.
-      3) Run Release  the deployed copy, started the way a double-click would start it
-    Picks combine: 13 is Deploy & Run (redeploy, then run the installed Release copy).
+      Redeploy     build the WPF shell (MediaButler.Wpf.exe), the console app (mediabutler.exe) and the Electron app
+                   (MediaButler.Electron.exe, its MediaButler.UiHost.exe in resources\backend) in Release and deploy
+                   them all to <Release folder>\MediaButler (what /release does)
+      Run          (-RunRelease) the deployed MediaButler.Wpf.exe, the default until the Electron app's parity check (MB-T156)
+      -RunDebug    not on the menu: build the console app in Debug and run it from bin in this console; extra
+                   arguments pass through. Debug is never deployed. (The Electron app from source: npm run dev in
+                   src\MediaButler.Electron.)
+    Picks combine: 21 is Redeploy, then Run.
 
     Finding deploy-lib.ps1, first match wins:
       1. $env:MINDATTIC_DEPLOY_LIB, the full path of a deploy-lib.ps1 (a dev copy, or a workspace elsewhere)
@@ -20,7 +23,8 @@
                                                                     sync-workspace-copy.ps1 runs)
       3. the same two under D:\Projects\MindAttic (repos in another workspace root, e.g. D:\Projects\GunGreenEyes)
 
-    The repo's own differences go in the override block below (or in .agent\run.json; this block's keys win).
+    .agent\publish.json makes this an electron plan with the WPF shell and the console app beside it; the override
+    block below names the exes Run, the shortcut and Run Debug start.
 
 .EXAMPLE
     .\run.ps1                    the menu
@@ -41,14 +45,13 @@ $ErrorActionPreference = 'Stop'
 
 # The override block: every key is optional; delete what you don't need. See deploy-lib.ps1's header for each key.
 $Override = @{
-    # The console app (its no-argument interactive menu) is what Run Debug runs; the WPF shell, MediaButler.Wpf.exe,
-    # deploys beside it. The shell publishes first: it brings along the console's plain apphost, which the console's
-    # own publish then replaces with its single-file mediabutler.exe.
+    # The console app (its no-argument interactive menu) is what Run Debug runs. In .agent\publish.json the WPF shell
+    # publishes before it: the shell brings along the console's plain apphost, which the console's own publish then
+    # replaces with its single-file mediabutler.exe.
     Exe  = 'mediabutler.exe'
     # Run Release and the MindAttic Apps shortcut both open the windowed shell (MAT-T705, MAT-T715); Run Debug keeps
     # the console app.
     ReleaseExe = 'MediaButler.Wpf.exe'
-    Plan = @{ Kind = 'dotnet'; Projects = @("$PSScriptRoot\MediaButler.Wpf\MediaButler.Wpf.csproj", "$PSScriptRoot\MediaButler\MediaButler.csproj") }
 }
 
 function Find-DeployLib {
@@ -67,5 +70,13 @@ function Find-DeployLib {
 }
 
 . (Find-DeployLib)
-Invoke-AppRun -Repo $PSScriptRoot -Redeploy:$Redeploy -RunDebug:$RunDebug -RunRelease:$RunRelease -DryRun:$DryRun `
-    -AppArgs $AppArgs -Override $Override
+if ($RunDebug) {
+    # An electron plan's Run Debug is npm run dev, so the console app's gets a plan of its own.
+    if ($Redeploy) { Invoke-AppRun -Repo $PSScriptRoot -Redeploy -DryRun:$DryRun -Override $Override }
+    $console = $Override.Clone()
+    $console.Plan = @{ Kind = 'dotnet'; Projects = @("$PSScriptRoot\MediaButler\MediaButler.csproj") }
+    Invoke-AppRun -Repo $PSScriptRoot -RunDebug -RunRelease:$RunRelease -DryRun:$DryRun -AppArgs $AppArgs -Override $console
+} else {
+    Invoke-AppRun -Repo $PSScriptRoot -Redeploy:$Redeploy -RunRelease:$RunRelease -DryRun:$DryRun `
+        -AppArgs $AppArgs -Override $Override
+}
