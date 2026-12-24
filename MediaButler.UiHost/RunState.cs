@@ -1,5 +1,6 @@
 using MediaButler.Contract;
 using MediaButler.FileBot;
+using MediaButler.Pipeline;
 using MediaButler.Settings;
 using MindAttic.Components.Electron.Host;
 
@@ -37,10 +38,20 @@ public sealed class RunState(SettingsService settings, IElectronState state)
                 fileBot is null
                     ? "FileBot: NOT FOUND — set FileBot executable in Settings (MindAttic Vault)"
                     : "FileBot: " + fileBot,
-                s.SourcePath);
+                s.SourcePath,
+                [.. PipelineRunner.EffectiveSources(s)],
+                Destinations(s));
             state.Set(MediaButlerStatePaths.RunHeader, header);
             return header;
         }
+    }
+
+    private static IReadOnlyList<RunFolder> Destinations(MediaButlerSettings s)
+    {
+        List<RunFolder> folders = [new("TV", s.TvDestination), new("Movies", s.MoviesDestination)];
+        // Without one, music stays where it is.
+        if (!string.IsNullOrWhiteSpace(s.MusicDestination)) folders.Add(new RunFolder("Music", s.MusicDestination));
+        return folders;
     }
 
     public void SetBusy(bool busy, string text) => state.Set(MediaButlerStatePaths.RunBusy, new RunBusy(busy, text));

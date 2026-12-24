@@ -13,7 +13,7 @@ Names are camelCase on the wire. Every field is always present; `| null` marks t
 |---|---|---|---|
 | `catalog.get` | none | `{ actions: ActionInfo[] }` | The wording of every action, in button order. It never changes while the host runs. |
 | `settings.setDryRun` | `{ dryRun }` | `RunHeader` | Saves the dry-run switch and updates `run.header`. Refused while busy. |
-| `actions.run` | `{ action, folder? }` | `{ label }` | Starts an action and returns at once; `run.finished` says when it ends. Refused while busy. |
+| `actions.run` | `{ action, folder?, confirmedLive? }` | `{ label }` | Starts an action and returns at once; `run.finished` says when it ends. Refused while busy, and when a live run was not confirmed. |
 | `log.get` | none | `{ logId, firstSequence, lines[] }` | The lines the host holds, at most the newest 2000. With none, `firstSequence` is the number the next line gets. |
 | `log.clear` | none | `{}` | Empties the log on every page. |
 | `header.refresh` | none | `RunHeader` | Re-reads the settings and updates `run.header`. Call it when the window gets focus, because MindAttic Vault can change them. |
@@ -22,11 +22,13 @@ Names are camelCase on the wire. Every field is always present; `| null` marks t
 `action` is one of `runFull`, `rename`, `fileBotTv`, `fileBotMovies`, `fileBotSubtitles`, `move`, `relocate`,
 `fixLibraryMovies`, `fixLibraryTv`, `status`, `scan`. `folder` is required by the actions with a `folderPrompt`
 (`relocate` and the two `fixLibrary` ones) and ignored by the rest.
+It is a full path to a folder that exists. `confirmedLive` is explained [below](#asking-before-a-live-run).
 
 | Error code | When |
 |---|---|
+| 1004 refused | `actions.run` would move real files and `confirmedLive` is not set. Show the message. |
 | 1005 busy | `actions.run` or `settings.setDryRun` while an action runs. |
-| -32602 invalid params | A param is missing or malformed, `action` is unknown, or `folder` is blank for an action that needs one. |
+| -32602 invalid params | A param is missing or malformed, `action` is unknown, or `folder` is blank or does not exist for an action that needs one. |
 
 ### Opening a window turns dry-run back on
 
@@ -34,11 +36,25 @@ The host starts in dry-run, but a window can open on a host that is already runn
 calls `settings.setDryRun` with `true` when it opens (`useDryRunOnOpen`), and starts no action until that has worked.
 While an action still runs the host refuses it, so the page shows that it is LIVE and tries again when the action ends.
 
-### The page asks before a live run
+### Asking before a live run
 
-The host does not ask for confirmation, and `actions.run` does not check that the page did. For an action with a
-`liveConfirmation`, call `header.refresh` first and show the confirmation when its result has `dryRun: false`. Don't
-decide from `run.header`: Vault may have switched dry-run off since it was published.
+`actions.run` refuses (1004) an action with a `liveConfirmation` when dry-run is off and `confirmedLive` is not `true`.
+The host reads the mode itself as it starts the run and runs with those same settings, so MindAttic Vault can't switch
+a run to LIVE after the check. `confirmedLive` counts for the request that carries it and is not remembered.
+
+The page asks like this (`RunPage.tsx`, `RunDialogs.tsx`):
+
+1. For a `folderPrompt`, open the native folder picker, then ask the `choice` if there is one.
+2. Call `header.refresh`. Don't decide from `run.header`: Vault may have switched dry-run off since it was published. If
+   the call fails, start nothing.
+3. When the result has `dryRun: false`, show the `liveConfirmation` with the result's `sources` (or the picked folder)
+   and `destinations`. On a yes, call `header.refresh` again and stop if those folders changed.
+4. Call `actions.run`, with `confirmedLive: true` only after a yes.
+
+Cancel has the focus. Esc, a click outside, a lost connection and a reload all mean no.
+
+The other actions have no `liveConfirmation`, as in the WPF shell, so the host starts them in LIVE mode without one. The
+page stops if it was showing dry-run and step 2 says LIVE.
 
 ### ActionInfo
 
@@ -49,15 +65,15 @@ decide from `run.header`: Vault may have switched dry-run off since it was publi
 | `logLabel` | string | The action's name in the log and busy text. |
 | `showsMode` | bool | The label ends in `[DRY RUN]` or `[LIVE]`. |
 | `printsReport` | bool | The run ends with a summary. |
-| `liveConfirmation` | `{ title, message, acceptText, cancelText }` \| null | Ask this before a live run. |
-| `folderPrompt` | `{ title, message, maxLength, startsWithSourcePath }` \| null | Ask for the folder. Pre-fill it with `run.header`'s `sourcePath` when `startsWithSourcePath`. A blank answer cancels. |
+| `liveConfirmation` | `{ title, message, acceptText, cancelText }` \| null | Ask this before a live run, then send `confirmedLive`. |
+| `folderPrompt` | `{ title, message, maxLength, startsWithSourcePath }` \| null | Ask for the folder with the native picker, opened at `run.header`'s `sourcePath` when `startsWithSourcePath`. No answer cancels. |
 | `choice` | `{ title, cancelText, options: { label, action }[] }` \| null | Ask this after the folder, then run the chosen option's `action`. |
 
 ## State
 
 | Path | Shape | Notes |
 |---|---|---|
-| `run.header` | `RunHeader`: `{ dryRun, modeBadge, pathsLine, fileBotLine, sourcePath }` | `modeBadge` is `DRY RUN` or `LIVE`. The host starts in dry-run, and refreshes this after every run. |
+| `run.header` | `RunHeader`: `{ dryRun, modeBadge, pathsLine, fileBotLine, sourcePath, sources[], destinations: { label, path }[] }` | `modeBadge` is `DRY RUN` or `LIVE`. The host starts in dry-run, and refreshes this after every run. `sources` are the inboxes a run works on, extra ones included; `destinations` are the TV, Movies and, when set, Music folders. |
 | `run.busy` | `{ busy, busyText }` | `busyText` is the status line, `Ready.` at the start. |
 | `run.log` | `{ logId, clearedThrough \| null }` | `clearedThrough` is the number of the last line `log.clear` removed, null before the first clear. |
 

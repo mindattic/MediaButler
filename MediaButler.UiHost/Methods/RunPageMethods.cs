@@ -51,6 +51,11 @@ public sealed class RunPageMethods(SettingsService settings, RunState state, Log
         if (needsFolder && string.IsNullOrWhiteSpace(parameters.Folder))
             throw new HostMethodException(JsonRpcErrorCodes.InvalidParams, "folder is required for this action.");
 
-        return Task.FromResult(new RunStarted(runs.Start(action, needsFolder ? parameters.Folder : null)));
+        // A relative path would be looked up from the host's own folder.
+        if (needsFolder && !(Path.IsPathFullyQualified(parameters.Folder!) && Directory.Exists(parameters.Folder)))
+            throw new HostMethodException(JsonRpcErrorCodes.InvalidParams, $"The folder does not exist: {parameters.Folder}");
+
+        return Task.FromResult(new RunStarted(
+            runs.Start(action, needsFolder ? parameters.Folder : null, parameters.ConfirmedLive ?? false)));
     }
 }

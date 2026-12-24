@@ -23,18 +23,35 @@ public sealed class ActionRuns(
     private bool running;
 
     /// <summary>Starts <paramref name="action"/> and returns its label without waiting for it to end.</summary>
-    /// <exception cref="HostMethodException">Another action is running.</exception>
-    public string Start(Desktop.PipelineAction action, string? folder)
+    /// <param name="confirmedLive">
+    /// The person agreed to this one run in LIVE mode. It is not remembered: the next run needs its own.
+    /// </param>
+    /// <exception cref="HostMethodException">
+    /// Another action is running, or this one would move real files and nobody confirmed it.
+    /// </exception>
+    public string Start(Desktop.PipelineAction action, string? folder, bool confirmedLive)
     {
         string label;
+        MediaButlerSettings runSettings;
         lock (gate)
         {
             ThrowIfRunning();
-            label = ActionCatalog.For(action).LabelFor(settings.Load().DryRun);
+            var info = ActionCatalog.For(action);
+            // The run uses these same settings, so MindAttic Vault can't switch it to LIVE after this check.
+            runSettings = settings.Load();
+            if (info.LiveConfirmation is not null && !runSettings.DryRun && !confirmedLive)
+            {
+                // The page may still show dry-run.
+                state.RefreshHeader();
+                throw new HostMethodException(
+                    JsonRpcErrorCodes.Refused,
+                    $"{info.LogLabel} was not started: MediaButler is in LIVE mode and this run was not confirmed. No files were moved.");
+            }
+            label = info.LabelFor(runSettings.DryRun);
             running = true;
             state.SetBusy(true, label + " — running…");
         }
-        _ = Task.Run(() => Execute(action, label, folder));
+        _ = Task.Run(() => Execute(action, label, folder, runSettings));
         return label;
     }
 
@@ -54,7 +71,7 @@ public sealed class ActionRuns(
         if (running) throw new HostMethodException(JsonRpcErrorCodes.Busy, "An action is already running.");
     }
 
-    private void Execute(Desktop.PipelineAction action, string label, string? folder)
+    private void Execute(Desktop.PipelineAction action, string label, string? folder, MediaButlerSettings runSettings)
     {
         var clock = Stopwatch.StartNew();
         string? report = null;
@@ -63,10 +80,10 @@ public sealed class ActionRuns(
         try
         {
             log.Append($"=== {label} ===");
-            var result = runner.Run(action, log.Append, folder);
+            var result = runner.Run(action, log.Append, folder, runSettings);
             if (ActionCatalog.For(action).PrintsReport)
             {
-                report = DesktopRunner.FormatReport(settings.Load(), result);
+                report = DesktopRunner.FormatReport(runSettings, result);
                 log.Append(report);
             }
             busyText = $"{label} done in {clock.Elapsed.TotalSeconds:F1}s";

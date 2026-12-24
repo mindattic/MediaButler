@@ -39,7 +39,7 @@ public interface IMediaButlerMethods
     [HostMethod(MediaButlerMethodNames.LogClear)]
     Task<LogClearResult> LogClearAsync(LogClearParams parameters, CancellationToken cancellationToken);
 
-    /// <summary>Starts an action and returns at once; event.run.finished says when it ends. Refused (1005) while another runs. It does not ask before a live run: the page does.</summary>
+    /// <summary>Starts an action and returns at once; event.run.finished says when it ends. Refused (1005) while another runs. Refused (1004) when it has a liveConfirmation, dry-run is off and confirmedLive is not set.</summary>
     [HostMethod(MediaButlerMethodNames.ActionsRun)]
     Task<RunStarted> ActionsRunAsync(ActionsRunParams parameters, CancellationToken cancellationToken);
 }

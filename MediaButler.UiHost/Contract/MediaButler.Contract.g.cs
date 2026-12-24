@@ -54,7 +54,7 @@ public sealed record ActionChoice(
 /// <param name="LogLabel">The action's name in the log and busy text.</param>
 /// <param name="ShowsMode">The label ends in [DRY RUN] or [LIVE].</param>
 /// <param name="PrintsReport">The run ends with a summary.</param>
-/// <param name="LiveConfirmation">Ask this before a live run.</param>
+/// <param name="LiveConfirmation">Ask this before a live run, then send confirmedLive.</param>
 /// <param name="FolderPrompt">Ask for the folder; a blank answer cancels.</param>
 /// <param name="Choice">Ask this after the folder, then run the chosen option's action.</param>
 public sealed record ActionInfo(
@@ -74,14 +74,23 @@ public sealed record Catalog(
 public sealed record SettingsSetDryRunParams(
     [property: JsonPropertyName("dryRun")] bool DryRun);
 
+/// <param name="Label">TV, Movies or Music.</param>
+public sealed record RunFolder(
+    [property: JsonPropertyName("label")] string Label,
+    [property: JsonPropertyName("path")] string Path);
+
 /// <param name="ModeBadge">DRY RUN or LIVE.</param>
 /// <param name="SourcePath">Pre-fills a folder prompt that starts with the source path.</param>
+/// <param name="Sources">Every inbox a run without a folder works on, extra sources included.</param>
+/// <param name="Destinations">Where a run moves files to.</param>
 public sealed record RunHeader(
     [property: JsonPropertyName("dryRun")] bool DryRun,
     [property: JsonPropertyName("modeBadge")] string ModeBadge,
     [property: JsonPropertyName("pathsLine")] string PathsLine,
     [property: JsonPropertyName("fileBotLine")] string FileBotLine,
-    [property: JsonPropertyName("sourcePath")] string SourcePath);
+    [property: JsonPropertyName("sourcePath")] string SourcePath,
+    [property: JsonPropertyName("sources")] IReadOnlyList<string> Sources,
+    [property: JsonPropertyName("destinations")] IReadOnlyList<RunFolder> Destinations);
 
 public sealed record SettingsOpenParams();
 
@@ -105,10 +114,12 @@ public sealed record LogClearParams();
 
 public sealed record LogClearResult();
 
-/// <param name="Folder">Required by the actions with a folderPrompt, ignored by the rest.</param>
+/// <param name="Folder">Required by the actions with a folderPrompt, ignored by the rest. It must exist.</param>
+/// <param name="ConfirmedLive">The person accepted the action's liveConfirmation for this one run.</param>
 public sealed record ActionsRunParams(
     [property: JsonPropertyName("action")] PipelineAction Action,
-    [property: JsonPropertyName("folder"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Folder = null);
+    [property: JsonPropertyName("folder"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Folder = null,
+    [property: JsonPropertyName("confirmedLive"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? ConfirmedLive = null);
 
 public sealed record RunStarted(
     [property: JsonPropertyName("label")] string Label);

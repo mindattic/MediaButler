@@ -48,11 +48,13 @@ const ActionInfo = t
     logLabel: t.string().describe("The action's name in the log and busy text."),
     showsMode: t.boolean().describe("The label ends in [DRY RUN] or [LIVE]."),
     printsReport: t.boolean().describe("The run ends with a summary."),
-    liveConfirmation: t.nullable(LiveConfirmation).describe("Ask this before a live run."),
+    liveConfirmation: t.nullable(LiveConfirmation).describe("Ask this before a live run, then send confirmedLive."),
     folderPrompt: t.nullable(FolderPrompt).describe("Ask for the folder; a blank answer cancels."),
     choice: t.nullable(ActionChoice).describe("Ask this after the folder, then run the chosen option's action."),
   })
   .named("ActionInfo");
+
+const RunFolder = t.object({ label: t.string().describe("TV, Movies or Music."), path: t.string() }).named("RunFolder");
 
 const RunHeader = t
   .object({
@@ -61,6 +63,8 @@ const RunHeader = t
     pathsLine: t.string(),
     fileBotLine: t.string(),
     sourcePath: t.string().describe("Pre-fills a folder prompt that starts with the source path."),
+    sources: t.array(t.string()).describe("Every inbox a run without a folder works on, extra sources included."),
+    destinations: t.array(RunFolder).describe("Where a run moves files to."),
   })
   .named("RunHeader");
 
@@ -112,11 +116,14 @@ export default defineContract({
         action: PipelineAction,
         folder: t
           .optional(t.nullable(t.string()))
-          .describe("Required by the actions with a folderPrompt, ignored by the rest."),
+          .describe("Required by the actions with a folderPrompt, ignored by the rest. It must exist."),
+        confirmedLive: t
+          .optional(t.boolean())
+          .describe("The person accepted the action's liveConfirmation for this one run."),
       }),
       result: t.object({ label: t.string() }).named("RunStarted"),
       description:
-        "Starts an action and returns at once; event.run.finished says when it ends. Refused (1005) while another runs. It does not ask before a live run: the page does.",
+        "Starts an action and returns at once; event.run.finished says when it ends. Refused (1005) while another runs. Refused (1004) when it has a liveConfirmation, dry-run is off and confirmedLive is not set.",
     },
   },
   state: {

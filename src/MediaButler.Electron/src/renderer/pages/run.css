@@ -85,3 +85,26 @@
 .mb-log .ma-logview__level {
   display: none;
 }
+
+/* The dialogs are outside .mb-page. */
+.mb-question {
+  overflow-wrap: anywhere;
+}
+
+.mb-message {
+  white-space: pre-line;
+}
+
+.mb-folders > div {
+  display: flex;
+  gap: var(--ma-space-2);
+}
+
+.mb-folders dt {
+  flex: 0 0 4.5em;
+  color: var(--ma-muted);
+}
+
+.mb-folders dd {
+  margin: 0;
+}

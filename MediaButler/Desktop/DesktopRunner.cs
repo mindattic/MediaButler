@@ -34,7 +34,15 @@ public sealed class DesktopRunner
     /// Always called from a background thread; the sink itself must marshal to
     /// the UI thread (in Blazor, <c>InvokeAsync</c>).
     /// </summary>
-    public PipelineReport Run(PipelineAction action, Action<string> onLine, string? folderOverride = null)
+    /// <param name="runSettings">
+    /// The settings to run with, for a shell that already checked them (dry-run or LIVE, the folders). Null loads them
+    /// now. The run may change this instance.
+    /// </param>
+    public PipelineReport Run(
+        PipelineAction action,
+        Action<string> onLine,
+        string? folderOverride = null,
+        MediaButlerSettings? runSettings = null)
     {
         var report = new PipelineReport();
         lock (consoleLock)
@@ -47,7 +55,7 @@ public sealed class DesktopRunner
                 Console.SetOut(writer);
                 Console.SetError(writer);
                 Status.Verbosity = Verbosity.Normal;
-                Execute(action, report, folderOverride);
+                Execute(action, report, folderOverride, runSettings ?? settings.Load());
                 writer.Flush();
             }
             finally
@@ -60,10 +68,8 @@ public sealed class DesktopRunner
         return report;
     }
 
-    private void Execute(PipelineAction action, PipelineReport report, string? folderOverride)
+    private void Execute(PipelineAction action, PipelineReport report, string? folderOverride, MediaButlerSettings s)
     {
-        var s = settings.Load();
-
         switch (action)
         {
             case PipelineAction.RunFull:

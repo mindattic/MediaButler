@@ -84,7 +84,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Ask this before a live run."
+                  "description": "Ask this before a live run, then send confirmedLive."
                 },
                 "folderPrompt": {
                   "anyOf": [
@@ -231,6 +231,34 @@
           "sourcePath": {
             "type": "string",
             "description": "Pre-fills a folder prompt that starts with the source path."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every inbox a run without a folder works on, extra sources included."
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "TV, Movies or Music."
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Where a run moves files to."
           }
         },
         "required": [
@@ -238,7 +266,9 @@
           "modeBadge",
           "pathsLine",
           "fileBotLine",
-          "sourcePath"
+          "sourcePath",
+          "sources",
+          "destinations"
         ],
         "additionalProperties": false
       }
@@ -296,6 +326,34 @@
           "sourcePath": {
             "type": "string",
             "description": "Pre-fills a folder prompt that starts with the source path."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every inbox a run without a folder works on, extra sources included."
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "TV, Movies or Music."
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Where a run moves files to."
           }
         },
         "required": [
@@ -303,7 +361,9 @@
           "modeBadge",
           "pathsLine",
           "fileBotLine",
-          "sourcePath"
+          "sourcePath",
+          "sources",
+          "destinations"
         ],
         "additionalProperties": false
       }
@@ -358,7 +418,7 @@
       }
     },
     "actions.run": {
-      "description": "Starts an action and returns at once; event.run.finished says when it ends. Refused (1005) while another runs. It does not ask before a live run: the page does.",
+      "description": "Starts an action and returns at once; event.run.finished says when it ends. Refused (1005) while another runs. Refused (1004) when it has a liveConfirmation, dry-run is off and confirmedLive is not set.",
       "params": {
         "type": "object",
         "properties": {
@@ -387,7 +447,11 @@
                 "type": "null"
               }
             ],
-            "description": "Required by the actions with a folderPrompt, ignored by the rest."
+            "description": "Required by the actions with a folderPrompt, ignored by the rest. It must exist."
+          },
+          "confirmedLive": {
+            "type": "boolean",
+            "description": "The person accepted the action's liveConfirmation for this one run."
           }
         },
         "required": [
@@ -429,6 +493,34 @@
         "sourcePath": {
           "type": "string",
           "description": "Pre-fills a folder prompt that starts with the source path."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Every inbox a run without a folder works on, extra sources included."
+        },
+        "destinations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "TV, Movies or Music."
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Where a run moves files to."
         }
       },
       "required": [
@@ -436,7 +528,9 @@
         "modeBadge",
         "pathsLine",
         "fileBotLine",
-        "sourcePath"
+        "sourcePath",
+        "sources",
+        "destinations"
       ],
       "additionalProperties": false
     },

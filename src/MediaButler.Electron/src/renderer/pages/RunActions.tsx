@@ -4,7 +4,7 @@ import { Button, Card, Spinner } from "@mindattic/electron-react";
 import type contract from "../../../contract";
 import { host } from "../host";
 
-type ActionInfo = ResultOf<typeof contract, "catalog.get">["actions"][number];
+export type ActionInfo = ResultOf<typeof contract, "catalog.get">["actions"][number];
 export type PipelineAction = ActionInfo["action"];
 
 const LIBRARY_ACTIONS: ReadonlySet<PipelineAction> = new Set([
@@ -18,14 +18,13 @@ const LIBRARY_ACTIONS: ReadonlySet<PipelineAction> = new Set([
 interface RunActionsProps {
   /** Nothing may start now: the window is still opening, or something else is running. */
   readonly locked: boolean;
-  readonly onRun: (action: PipelineAction) => void;
+  readonly onRun: (action: ActionInfo) => void;
   readonly onClearLog: () => void;
 }
 
 /** The Pipeline and Library Tools buttons, worded by the host's catalog, and the status line under them. */
 export function RunActions({ locked, onRun, onClearLog }: RunActionsProps) {
   const connected = host.useConnectionState().state === "open";
-  const live = host.useHostState("run.header")?.dryRun === false;
   const busy = host.useHostState("run.busy");
   const { call: loadCatalog, data: catalog, error: catalogError } = host.useHostCall("catalog.get");
 
@@ -38,22 +37,19 @@ export function RunActions({ locked, onRun, onClearLog }: RunActionsProps) {
     (info, index, all) => all.findIndex((other) => other.buttonLabel === info.buttonLabel) === index,
   );
 
-  const renderButton = (info: ActionInfo) => {
-    const blocked = blockedReason(info, live);
-    return (
-      <Button
-        key={info.action}
-        variant={info.action === "runFull" ? "primary" : "default"}
-        title={blocked ? `${info.tooltip}\n\n${blocked}` : info.tooltip}
-        disabled={locked || blocked !== undefined}
-        onClick={() => {
-          onRun(info.action);
-        }}
-      >
-        {info.buttonLabel}
-      </Button>
-    );
-  };
+  const renderButton = (info: ActionInfo) => (
+    <Button
+      key={info.action}
+      variant={info.action === "runFull" ? "primary" : "default"}
+      title={info.tooltip}
+      disabled={locked}
+      onClick={() => {
+        onRun(info);
+      }}
+    >
+      {info.buttonLabel}
+    </Button>
+  );
 
   return (
     <>
@@ -82,11 +78,4 @@ export function RunActions({ locked, onRun, onClearLog }: RunActionsProps) {
       </Card>
     </>
   );
-}
-
-/** Why this action can't start until the page has its dialogs (MB-T151), which replace both reasons. */
-function blockedReason(info: ActionInfo, live: boolean): string | undefined {
-  if (live) return "Not available in LIVE mode yet. Turn on Dry-run mode to use it.";
-  if (info.folderPrompt) return "Not available yet: this window can't ask for the folder.";
-  return undefined;
 }
