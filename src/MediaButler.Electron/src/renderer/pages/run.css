@@ -2,6 +2,58 @@
 
 .mb-page {
   box-sizing: border-box;
+  max-width: 980px;
+  margin: 0 auto;
   padding: var(--ma-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ma-space-3);
   overflow-wrap: anywhere;
+}
+
+.mb-page h1,
+.mb-page h2,
+.mb-page p {
+  margin: 0;
+}
+
+.mb-page h2 {
+  margin-bottom: var(--ma-space-2);
+}
+
+.mb-title-row,
+.mb-mode-row,
+.mb-status-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ma-space-2);
+}
+
+.mb-title-row h1,
+.mb-busy {
+  flex: 1;
+}
+
+.mb-mode-row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.mb-page .mb-line {
+  margin-top: var(--ma-space-1);
+  white-space: pre-wrap;
+}
+
+.mb-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ma-space-2);
+}
+
+.mb-status-row {
+  margin-top: var(--ma-space-3);
+}
+
+.mb-muted {
+  color: var(--ma-muted);
 }
