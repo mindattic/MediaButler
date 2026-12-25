@@ -2,7 +2,7 @@
 
 Point MediaButler at a folder of messy torrent dumps and get a Plex-ready TV and movie library back: names cleaned, matched by FileBot, duplicates resolved, with a dry run before anything moves.
 
-[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/) [![Platform Windows](https://img.shields.io/badge/platform-Windows-0078D4)](#quick-start) [![Front doors](https://img.shields.io/badge/front%20doors-CLI%20%2B%20WPF%20%2B%20MCP-555555)](#features) [![Status active](https://img.shields.io/badge/status-active-2ea44f)](BIBLE.md)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/) [![Platform Windows](https://img.shields.io/badge/platform-Windows-0078D4)](#quick-start) [![Front doors](https://img.shields.io/badge/front%20doors-CLI%20%2B%20desktop%20%2B%20MCP-555555)](#features) [![Status active](https://img.shields.io/badge/status-active-2ea44f)](BIBLE.md)
 
 ```text
  BEFORE  M:\Torrents                                   AFTER  M:\TV  and  M:\Movies
@@ -49,7 +49,7 @@ Illustrative run, built from the naming cases the parser and pipeline tests cove
 ### Front doors
 
 - Spectre.Console CLI with subcommands plus an interactive menu.
-- `MediaButler.Wpf`: an optional WPF + BlazorWebView desktop shell (the Run page plus a settings cog that opens MindAttic Vault), built to WCAG 2.2 AA.
+- Two optional desktop windows over that pipeline, each with the Run page and a settings cog that opens MindAttic Vault: `MediaButler.Wpf.exe` (WPF + BlazorWebView, built to WCAG 2.2 AA), the default, and `MediaButler.Electron.exe` (Electron, over `MediaButler.UiHost.exe`), which ships beside it and is not the default yet. See [Desktop front doors](electron/desktop.md).
 - `mediabutler mcp`: a Model Context Protocol server over stdio for agent hosts.
 
 ## Quick start
@@ -70,7 +70,15 @@ dotnet build MediaButler.slnx
 
 You should see a per-item log, then a final report with counts for renamed, hoisted, consolidated, split, moved, FileBot matches, artwork and subtitles, errors, and a `Needs manual fix` list. Run `.\mb.cmd` with no arguments for the interactive menu, where Settings are edited and saved to `%APPDATA%\MindAttic\MediaButler\settings.json`.
 
-To install it, use `run.ps1` (or a double-click on `run.bat`), the MindAttic standard run menu: **1) Redeploy** builds the console app and the optional WPF shell (`MediaButler.Wpf.exe`, beside `mediabutler.exe`), Release only, into `<Release folder>\MediaButler` (`R:\Apps\MediaButler` here; what `/release` does); **2) Run Debug** builds Debug and runs `mediabutler.exe` from the repo's `bin` (extra arguments pass through, e.g. `.\run.ps1 -RunDebug status`; Debug is never deployed); **3) Run Release** starts the installed Release copy's WPF shell (`MediaButler.Wpf.exe`, what the MindAttic Apps shortcut opens too) without building. Picks combine: `13` (or `-Redeploy -RunRelease`) is Deploy & Run. For the console app's menu, start `mediabutler.exe` from the deployed folder.
+To install it, use `run.ps1` (or a double-click on `run.bat`), the MindAttic standard run menu:
+
+| Choice | What it does |
+| --- | --- |
+| **1) Run** | Starts the installed `MediaButler.Wpf.exe` without building (the MindAttic Apps shortcut opens the same). |
+| **2) Redeploy** | Builds the console app (`mediabutler.exe`), the WPF window (`MediaButler.Wpf.exe`) and the Electron app (`MediaButler.Electron.exe` and its UiHost) in Release and deploys them to `<Release folder>\MediaButler`, as `/release` does. |
+| **3) Exit** | Closes the menu. |
+
+`21` (or `.\run.ps1 -Redeploy -RunRelease`) redeploys, then runs. Redeploy also needs Node.js and npm, for the Electron app. `.\run.ps1 -RunDebug`, which is not on the menu, builds the console app in Debug and runs it from `bin`, passing extra arguments through (e.g. `.\run.ps1 -RunDebug status`). For the installed console app's menu, start `mediabutler.exe` from the deploy folder; for the Electron window, start `MediaButler.Electron.exe` there. [Desktop front doors and how they ship](electron/desktop.md) has the build steps.
 
 ## How it works
 
@@ -102,6 +110,7 @@ To install it, use `run.ps1` (or a double-click on `run.bat`), the MindAttic sta
    Front doors (same DI graph / same PipelineRunner):
      Spectre.Console.Cli subcommands + interactive menu
      MediaButler.Wpf desktop shell
+     MediaButler.Electron window (through MediaButler.UiHost)
      MCP server (stdio JSON-RPC 2.0)
 
    Settings:    %APPDATA%\MindAttic\MediaButler\settings.json    (via MindAttic.Vault)
@@ -125,9 +134,9 @@ To install it, use `run.ps1` (or a double-click on `run.bat`), the MindAttic sta
 | `MediaButler/` | The console app: Spectre.Console CLI, interactive menu and MCP server. References `MindAttic.Vault` and `MindAttic.Legion`. | done |
 | `MediaButler.Tests/` | NUnit coverage for the parser, scanner, pipeline stages, guards, CLI and MCP server. | done |
 | `MediaButler.UiHost/` | Headless host for the Electron app: starts `MindAttic.Components.Electron.Host` and publishes the Run page's header, busy and log position as state. Its methods run actions, toggle dry-run, clear the log, refresh the header and open settings; log lines stream as batched events ([contract](electron/contract.md)). `Contract/` is generated from the Electron app's `contract.ts`. | partial |
-| `src/MediaButler.Electron/` | The Electron app on the MindAttic.Components kit: starts or reuses the UiHost and opens the MediaButler window, back in dry-run. So far it shows the host's mode, paths, FileBot and status lines; the buttons and log are MB-T148 and MB-T149. | partial |
-| `MediaButler.Wpf.UI/` | Razor Class Library: the shell's markup (WCAG 2.2 AA) plus its `DialogService`; it runs the pipeline through `MediaButler/Desktop/`. | partial |
-| `MediaButler.Wpf/` | Optional WPF + BlazorWebView GUI shell (`net10.0-windows10.0.19041.0`) hosting `MediaButler.Wpf.UI.App`. Windows desktop only; not part of the headless test gate. | partial |
+| `src/MediaButler.Electron/` | The Electron app on the MindAttic.Components kit: starts or reuses the UiHost and opens the Run page (dry-run switch, settings cog, paths, action buttons, dialogs and output log), back in dry-run. Ships beside the WPF window and is not the default yet. | partial |
+| `MediaButler.Wpf.UI/` | Razor Class Library: the WPF shell's markup (WCAG 2.2 AA) plus its `DialogService`; it runs the pipeline through `MediaButler/Desktop/`. | partial |
+| `MediaButler.Wpf/` | Optional WPF + BlazorWebView GUI shell (`net10.0-windows10.0.19041.0`) hosting `MediaButler.Wpf.UI.App`, the default desktop window. Windows desktop only; not part of the headless test gate. | partial |
 | `MediaButler.Wpf.UiTests/` | FlaUI smoke tests that drive the WPF shell's window and buttons. Windows desktop only. | partial |
 | `MediaButler.Wpf.AccessibilityTests/` | bUnit markup-contract tests plus a real-Chromium axe-core WCAG 2.2 AA scan. Windows desktop only. | partial |
 
@@ -196,7 +205,7 @@ This is the one command that intentionally runs against a destination, so the so
 
 ## Safety
 
-- Dry-run mode. Toggle it in MindAttic Vault (MediaButler tab, Safety), from the WPF Run page's dry-run switch, or launch with `mediabutler --dry-run` (`-n`). No files are renamed, moved or deleted; FileBot is invoked with `--action TEST`; artwork and subtitle fetches are skipped. Every action prints as `[dry: -> target]`.
+- Dry-run mode. Toggle it in MindAttic Vault (MediaButler tab, Safety), from the dry-run switch on either desktop window's Run page, or launch with `mediabutler --dry-run` (`-n`). No files are renamed, moved or deleted; FileBot is invoked with `--action TEST`; artwork and subtitle fetches are skipped. Every action prints as `[dry: -> target]`.
 - Source-vs-destination guard (`PathGuard`). MediaButler refuses to run when `SourcePath` equals, contains or is contained by `TvDestination`, `MoviesDestination` or `MusicDestination`. Pointing the source at `M:\TV` would otherwise treat every show folder as a multi-season parent to hoist. Dry-run downgrades the refusal to a warning so you can inspect classification of an organised library; live mode hard-refuses. `--no-guard` bypasses it deliberately for repair runs.
 - Idempotent operations. Re-running on a clean library is a no-op: canonical names round-trip through the parser unchanged. TV seasons that already exist at the target merge file by file, with episode collisions resolved by the [duplicate policy](#duplicate-movies-and-episodes); duplicate movies resolve the same way.
 - Three exit codes. Headless runs return `0` (clean), `1` (errors) or `2` (no errors, but items need a human: Unknown folders, duplicate conflicts left by the `Flag` policy, Extras). Multi-source runs combine per-source codes by severity (`1 > 2 > 0`). Treat `2` as actionable in scheduled jobs.
@@ -227,7 +236,7 @@ Source-side raw-dump merging (`RenameStage.ConsolidateEpisode`, and the flat-epi
 
 ## Configuration
 
-Settings live at `%APPDATA%\MindAttic\MediaButler\settings.json` and are edited only in **MindAttic Vault** (MindAttic.Vault.Desktop, MediaButler tab): MediaButler's Settings menu row and the WPF cog open it there (LAMP, MB-T27). Each setting is described by attributes on `MediaButlerSettings`, and every load keeps `settings.manifest.json` beside the file current; `mediabutler --write-settings-manifest` seeds both on install and exits. LLM keys come from Vault's shared named key lists (MediaButler's assigned order first, with failover). CLI flags override the persisted value for a single run. Defaults from `MediaButler/Settings/MediaButlerSettings.cs`:
+Settings live at `%APPDATA%\MindAttic\MediaButler\settings.json` and are edited only in **MindAttic Vault** (MindAttic.Vault.Desktop, MediaButler tab): MediaButler's Settings menu row and the desktop windows' cog open it there (LAMP, MB-T27). Each setting is described by attributes on `MediaButlerSettings`, and every load keeps `settings.manifest.json` beside the file current; `mediabutler --write-settings-manifest` seeds both on install and exits. LLM keys come from Vault's shared named key lists (MediaButler's assigned order first, with failover). CLI flags override the persisted value for a single run. Defaults from `MediaButler/Settings/MediaButlerSettings.cs`:
 
 | Setting | Default | Notes |
 | --- | --- | --- |
@@ -306,12 +315,16 @@ It is the same engine as the CLI and the menu (`MediaButler/Mcp/McpServer.cs`). 
 
 ## Desktop shell
 
-`MediaButler.Wpf/` is an optional WPF host (`net10.0-windows10.0.19041.0`, because BlazorWebView's WinRT composition control needs the SDK-versioned TFM) that embeds a single `BlazorWebView` window. Its Razor markup lives in the `MediaButler.Wpf.UI/` Razor Class Library: a Run tab (pipeline buttons, dry-run toggle, live output log) and a Settings tab, switched through an accessible WAI-ARIA tabs pattern with both panels kept mounted so an in-flight run survives a tab switch. It wraps the same pipeline through its own `Services/PipelineRunner` and `ConsoleCaptureWriter` (which redirects console narration into the log pane) and references `MediaButler/MediaButler.csproj` directly.
+There are two desktop windows. Both show one Run page (pipeline buttons, dry-run switch, live output log), open in dry-run, and send you to MindAttic Vault for settings; neither has a settings screen of its own. [Desktop front doors and how they ship](electron/desktop.md) covers what each is, how they deploy, and which LIVE actions ask before they start.
 
-The shell targets WCAG 2.2 AA: real label associations on every Settings field, `role="switch"` and `aria-checked` toggles, `aria-live="polite"` status announcements (never the log pane, so a screen reader is not flooded on a full-library run), a focus-trapping accessible modal (`Shared/ConfirmDialog.razor`), and contrast-audited colours as CSS custom properties.
+`MediaButler.Wpf/`, the default, is a WPF host (`net10.0-windows10.0.19041.0`, because BlazorWebView's WinRT composition control needs the SDK-versioned TFM) that embeds a single `BlazorWebView` window. Its Razor markup lives in the `MediaButler.Wpf.UI/` Razor Class Library. It runs the pipeline through `DesktopRunner` and `ConsoleCaptureWriter` (which redirects console narration into the log pane) in `MediaButler/Desktop/`.
+
+`src/MediaButler.Electron/` is the Electron window. It does not run the pipeline itself: it calls `MediaButler.UiHost`, which uses the same `MediaButler/Desktop/` code ([contract](electron/contract.md)).
+
+The WPF shell targets WCAG 2.2 AA: `role="switch"` and `aria-checked` toggles, `aria-live="polite"` status announcements (never the log pane, so a screen reader is not flooded on a full-library run), a focus-trapping accessible modal (`Shared/ConfirmDialog.razor`), and contrast-audited colours as CSS custom properties.
 
 - `MediaButler.Wpf.UiTests/` drives the built shell through FlaUI (UI Automation): window opens, buttons respond, the dry-run badge starts correct. WebView2 content exposes its accessibility tree through the same UIA bridge.
-- `MediaButler.Wpf.AccessibilityTests/` checks the WCAG 2.2 AA claim two ways: bUnit renders `Run` and `Settings` into a fake DOM for fast structural checks, and a real headless-Chromium axe-core scan (`wcag2a`, `wcag2aa`, `wcag22aa` tags), hosted by the standalone `MediaButler.Wpf.AccessibilityTests.Harness` executable, checks computed contrast and touch-target size against the production component tree.
+- `MediaButler.Wpf.AccessibilityTests/` checks the WCAG 2.2 AA claim two ways: bUnit renders `Run` and the shell into a fake DOM for fast structural checks, and a real headless-Chromium axe-core scan (`wcag2a`, `wcag2aa`, `wcag22aa` tags), hosted by the standalone `MediaButler.Wpf.AccessibilityTests.Harness` executable, checks computed contrast and touch-target size against the production component tree.
 
 Both projects are Windows desktop only and are not part of the headless test gate; treat them as verified only when run on a Windows desktop (see [docs/BIBLE.md](BIBLE.md) section 6).
 
@@ -328,6 +341,12 @@ dotnet build MediaButler.slnx
 
 # Windows-desktop-only shell (not part of the headless gate)
 dotnet build MediaButler.Wpf/MediaButler.Wpf.csproj
+
+# Electron window, from source (needs Node.js and npm)
+dotnet build MediaButler.UiHost
+cd src/MediaButler.Electron
+npm ci
+npm run dev
 ```
 
 The `mb.cmd` shim is equivalent to `dotnet run --project MediaButler -- %*`.
@@ -414,20 +433,20 @@ MediaButler.UiHost/              headless Electron Host: Program.cs, RunState.cs
 src/MediaButler.Electron/        Electron app: contract.ts, src/main, src/preload, src/renderer, kit/ (packed kit)
 MediaButler.Wpf.UI/              Razor Class Library: the shell's markup and services
   Pages/                         Run.razor
-  Layout/, Shared/               TabShell.razor (tabs), ConfirmDialog.razor (accessible modal)
+  Layout/, Shared/               TabShell.razor (header and settings cog), ConfirmDialog.razor (accessible modal)
   Services/                      DialogService
 MediaButler.Wpf/                 optional Windows desktop shell (WPF host + BlazorWebView)
 MediaButler.Wpf.UiTests/         FlaUI UI-automation smoke tests
 MediaButler.Wpf.AccessibilityTests/  bUnit + real-Chromium axe-core WCAG 2.2 AA scan
 
 docs/                            Codex canon (BIBLE, AMENDMENTS, USER_STORIES, rfc/, digest)
-tools/                           codex.ps1 (docs linter) and build-readme.ps1 (README to HTML)
+tools/                           codex.ps1 (docs linter)
 
 mb.cmd                           CLI shim: forwards every argument to dotnet run --project MediaButler
 MediaButler.slnx                 solution file (all eight projects)
 ```
 
-The project page is this README on GitHub; MediaButler has no web deploy. `tools/build-readme.ps1` renders this README into `README.htm`.
+This page, `docs/overview.md`, is the front page of the MindAttic documentation wiki; `README.md` is a generated pointer to it. MediaButler has no web deploy.
 
 ## Scope
 
