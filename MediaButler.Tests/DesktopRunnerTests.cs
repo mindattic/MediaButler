@@ -100,6 +100,8 @@ public class DesktopRunnerTests
     [TestCase(@"c:\media\tv",       @"C:\Media\TV", true)]
     [TestCase(@"C:\Media\In\..\TV", @"C:\Media\TV", true)]
     [TestCase("   ",                @"C:\Media\TV", false)]
+    [TestCase(@"C:\Media\TV",       @"C:\Media\TV2", false)]
+    [TestCase(@"D:\Media",          @"C:\Media",     false)]
     public void PathOverlaps_handles_roots_case_and_relative_segments(string source, string other, bool expected) =>
         Assert.That(PathGuard.PathOverlaps(source, other), Is.EqualTo(expected));
 
@@ -117,9 +119,12 @@ public class DesktopRunnerTests
         Assert.That(PathGuard.ValidatePaths(s), Is.False);
         Assert.That(captured.ToString(), Does.Contain("REFUSING TO RUN"));
 
+        var dry = new StringWriter();
+        Console.SetOut(dry);
         s.DryRun = true;
         Assert.That(PathGuard.ValidatePaths(s), Is.True);
-        Assert.That(captured.ToString(), Does.Contain("WARNING: Source path overlaps"));
+        Assert.That(dry.ToString(), Does.Contain("WARNING: Source path overlaps"));
+        Assert.That(dry.ToString(), Does.Not.Contain("REFUSING TO RUN"));
     }
 
     [Test]
