@@ -443,7 +443,7 @@ This repo follows the MindAttic Codex documentation standard: a fact lives in ex
 | --- | --- | --- |
 | L0 | [docs/BIBLE.md](BIBLE.md) | What MediaButler is and is not, the architecture canon, and the Laws (`MB-LAW-n`). |
 | L1 | [docs/AMENDMENTS.md](AMENDMENTS.md) | Pending decisions not yet folded into the bible (normally empty). |
-| L2 | [`docs/USER_STORIES.md`](docs/USER_STORIES.md) | Test-cited stories (`MB-US-<Epic><n>`); every done story names its verifying test. |
+| L2 | [`docs/USER_STORIES.md`](USER_STORIES.md) | Test-cited stories (`MB-US-<Epic><n>`); every done story names its verifying test. |
 | rfc | [docs/rfc](rfc) | Design notes that graduate into the bible and stories. |
 | generated | [docs/BIBLE.digest.md](BIBLE.digest.md) | Produced by `tools/codex.ps1 digest`; never hand-edit. |
 
