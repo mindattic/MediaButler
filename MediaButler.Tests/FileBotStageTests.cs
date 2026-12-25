@@ -209,7 +209,7 @@ public class FileBotStageTests
     {
         settings.FetchArtwork = true;
         var dir = Movie("Zorbo.Quest.2019.1080p", "Zorbo Quest (2019).mkv", bytes: 5000);
-        MakeFile(dir, "trailer.mkv", 10);
+        MakeFile(dir, "aaa-trailer.mkv", 10); // sorts first, so only size can pick the feature
 
         Stage().RunMovies();
 
@@ -413,5 +413,6 @@ public class FileBotStageTests
         Assert.That(report.Errors, Has.Count.EqualTo(2), "the second item was still tried");
         Assert.That(report.Errors[0], Does.StartWith(dirs[0] + ": "));
         Assert.That(report.Errors[1], Does.StartWith(dirs[1] + ": "));
+        Assert.That(report.Errors, Has.None.Contain("FileBot "), "recorded from the exception, not from an exit code");
     }
 }
